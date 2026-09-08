@@ -72,6 +72,18 @@ class MessageRouter:
             )
             return
 
+        # 1.5 檢查全域 Dashboard 指令
+        if text_strip.lower() in ["dashboard", "看板", "視覺看板", "儀表板"]:
+            dashboard_url = os.getenv("DASHBOARD_URL", "http://localhost:5000/dashboard")
+            msg = f"📊 個人視覺化看板連結：\n{dashboard_url}"
+            messaging_api.reply_message(
+                ReplyMessageRequest(
+                    replyToken=reply_token,
+                    messages=[V3TextMessage(text=msg)]
+                )
+            )
+            return
+
         # 2. 取得使用者當前模式
         active_mode = core_db.get_user_active_mode(user_id)
 

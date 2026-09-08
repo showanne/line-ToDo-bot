@@ -73,6 +73,10 @@ def create_context_navigation_footer(context_type, target_val=None):
         row1 = [btn("⬅️ 返回", "cat"), btn("🔍 探索", "help")]
         row2 = [btn("➕ 新增子分類", f"新增 {cat}" if cat else "新增"), btn("📜 查看清單", f"list {cat}" if cat else "list")]
 
+    elif context_type == "help":
+        row1 = [btn("📝 待辦", "@待辦"), btn("📈 投資", "@投資")]
+        row2 = [btn("💬 佳句", "@佳句"), btn("👔 名片", "@名片")]
+
     else:
         row1 = [btn("⬅️ 首頁", "help"), btn("🔍 探索", "help")]
         row2 = [btn("➕ 新增項目", "新增"), btn("📜 全部清單", "list")]
@@ -453,6 +457,14 @@ def create_help_flex_message():
             ("🏷️", "#標籤名", "快速搜尋特定標籤", "#待播"),
             ("📍", "@地點名", "快速搜尋特定地點", "@地點"),
             ("💡", "list 主分類/子分類", "直接進入特定路徑清單", "list 主分類/子分類")
+        ]),
+        make_bubble("🤖 助理模組切換", "#2980B9", [
+            ("📝", "@待辦", "切換至待辦事項管理模式", "@待辦"),
+            ("📈", "@投資", "切換至投資狀態記錄模式", "@投資"),
+            ("💬", "@佳句", "切換至佳句記錄模式", "@佳句"),
+            ("👔", "@名片", "切換至個人名片模式", "@名片"),
+            ("📊", "dashboard", "查看個人視覺化看板", "dashboard")
         ])
     ]
     return {"type": "carousel", "contents": bubbles}
+
