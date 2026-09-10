@@ -1,5 +1,12 @@
 # core/router.py
-from linebot.v3.messaging.models import ReplyMessageRequest, TextMessage as V3TextMessage
+import os
+from linebot.v3.messaging.models import (
+    ReplyMessageRequest,
+    TextMessage as V3TextMessage,
+    QuickReply,
+    QuickReplyItem,
+    MessageAction
+)
 from core import database as core_db
 from modules.todo.handlers import TodoModule
 from modules.investment.handlers import InvestmentModule
@@ -68,6 +75,43 @@ class MessageRouter:
                 ReplyMessageRequest(
                     replyToken=reply_token,
                     messages=[V3TextMessage(text=msg)]
+                )
+            )
+            return
+
+        # 1.5 檢查全域 Dashboard 指令
+        if text_strip.lower() in ["dashboard", "看板", "視覺看板", "儀表板"]:
+            dashboard_url = os.getenv("DASHBOARD_URL", "http://localhost:5000/dashboard")
+            msg = f"📊 個人視覺化看板連結：\n{dashboard_url}"
+            messaging_api.reply_message(
+                ReplyMessageRequest(
+                    replyToken=reply_token,
+                    messages=[V3TextMessage(text=msg)]
+                )
+            )
+            return
+
+        # 1.6 檢查全域 模組 切換選單指令
+        if text_strip in ["模組", "切換模組", "模組切換", "mode"]:
+            active_mode = core_db.get_user_active_mode(user_id)
+            mode_names = {
+                "todo": "📝 待辦清單",
+                "investment": "📈 投資記錄",
+                "quote": "💬 佳句記錄",
+                "card": "👔 個人名片"
+            }
+            curr_name = mode_names.get(active_mode, active_mode)
+            msg = f"🤖 當前模式：【{curr_name}】\n\n請選擇欲切換的生活助理模組："
+            quick_reply = QuickReply(items=[
+                QuickReplyItem(action=MessageAction(label="📝 待辦清單", text="@待辦")),
+                QuickReplyItem(action=MessageAction(label="📈 投資紀錄", text="@投資")),
+                QuickReplyItem(action=MessageAction(label="💬 佳句筆記", text="@佳句")),
+                QuickReplyItem(action=MessageAction(label="👔 個人名片", text="@名片")),
+            ])
+            messaging_api.reply_message(
+                ReplyMessageRequest(
+                    replyToken=reply_token,
+                    messages=[V3TextMessage(text=msg, quickReply=quick_reply)]
                 )
             )
             return
