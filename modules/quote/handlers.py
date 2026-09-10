@@ -78,9 +78,20 @@ class QuoteModule(BaseModule):
             self._reply_with_flex(messaging_api, reply_token, None, None, flex)
             return
 
-        if t_lower in ["count", "佳句數量", "quote count"]:
+        if t_lower in ["cat", "categories", "總覽", "count", "佳句數量", "quote count"]:
             count = db.count_quotes(user_id)
-            self._reply(messaging_api, reply_token, f"目前已記錄 {count} 筆佳句。")
+            self._reply(messaging_api, reply_token, f"💬 目前已記錄 {count} 筆佳句筆記。")
+            return
+
+        if text == "新增" or text.startswith("新增佳句"):
+            state = {
+                "module": "quote",
+                "action": "add_quote",
+                "stage": "awaiting_content",
+                "data": {},
+            }
+            core_db.set_user_state(user_id, state)
+            self._reply(messaging_api, reply_token, "請輸入佳句內容：")
             return
 
         if t_lower.startswith("編輯佳句 "):
@@ -111,17 +122,6 @@ class QuoteModule(BaseModule):
                     self._reply(messaging_api, reply_token, f"找不到佳句 #{quote_id}。")
             except Exception:
                 self._reply(messaging_api, reply_token, "格式錯誤。請輸入：刪除佳句 5")
-            return
-
-        if text.startswith("新增佳句"):
-            state = {
-                "module": "quote",
-                "action": "add_quote",
-                "stage": "awaiting_content",
-                "data": {},
-            }
-            core_db.set_user_state(user_id, state)
-            self._reply(messaging_api, reply_token, "請輸入佳句內容：")
             return
 
         normalized_text = text.replace("＋", "+")

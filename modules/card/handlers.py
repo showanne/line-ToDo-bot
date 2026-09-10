@@ -51,12 +51,18 @@ class CardModule(BaseModule):
             self._reply_with_flex(messaging_api, reply_token, None, create_card_help_flex())
             return
 
-        if t_lower in ["card", "名片", "我的名片", "show card"]:
+        if t_lower in ["list", "card", "名片", "我的名片", "show card"]:
             profile = db.get_profile(user_id)
             self._reply_with_flex(messaging_api, reply_token, None, create_card_flex(profile))
             return
 
-        if text.startswith("編輯名片"):
+        if t_lower in ["cat", "categories", "總覽", "分享紀錄", "紀錄"]:
+            profile = db.get_profile(user_id)
+            msg = f"👔 名片狀態：{'已建置' if profile.get('name') else '未建立'}\n備註：{profile.get('note', '無')}"
+            self._reply_with_flex(messaging_api, reply_token, msg, create_card_flex(profile))
+            return
+
+        if text == "新增" or text.startswith("編輯名片"):
             state = {
                 "module": "card",
                 "action": "edit_card",

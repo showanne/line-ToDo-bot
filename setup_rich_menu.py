@@ -28,90 +28,43 @@ if not CHANNEL_ACCESS_TOKEN:
     print("Error: LINE_CHANNEL_ACCESS_TOKEN not found in .env")
     sys.exit(1)
 
-def create_rich_menu_a():
-    """建立 Tab A：待辦核心選單 (Main ToDo Menu)"""
+def create_universal_rich_menu():
+    """建立 Universal 2x3 (3列x2行) 多態通用圖文選單"""
     return RichMenuRequest(
         size=RichMenuSize(width=2500, height=1686),
         selected=True,
-        name="ToDo Bot Main Rich Menu (Tab A)",
-        chat_bar_text="▼ 開啟待辦選單",
+        name="Universal Polymorphic Rich Menu (2x3)",
+        chat_bar_text="▼ 開啟助理選單",
         areas=[
-            # Row 1, Col 1: 新增 (add)
+            # Row 1, Col 1: ➕ 新增 (新增)
             RichMenuArea(
                 bounds=RichMenuBounds(x=0, y=0, width=833, height=843),
                 action=MessageAction(label="新增", text="新增")
             ),
-            # Row 1, Col 2: 清單 (list)
+            # Row 1, Col 2: 📜 清單 (list)
             RichMenuArea(
                 bounds=RichMenuBounds(x=833, y=0, width=833, height=843),
                 action=MessageAction(label="清單", text="list")
             ),
-            # Row 1, Col 3: 分類管理 (cat)
+            # Row 1, Col 3: 📁 總覽 (cat)
             RichMenuArea(
                 bounds=RichMenuBounds(x=1666, y=0, width=834, height=843),
-                action=MessageAction(label="分類", text="cat")
+                action=MessageAction(label="總覽", text="cat")
             ),
-            # Row 2, Col 1: 標籤搜尋 (tags)
+            # Row 2, Col 1: ❓ 說明 (help)
             RichMenuArea(
                 bounds=RichMenuBounds(x=0, y=843, width=833, height=843),
-                action=MessageAction(label="標籤", text="tags")
+                action=MessageAction(label="說明", text="help")
             ),
-            # Row 2, Col 2: 地點搜尋 (places)
+            # Row 2, Col 2: 🧰 模組切換 (模組)
             RichMenuArea(
                 bounds=RichMenuBounds(x=833, y=843, width=833, height=843),
-                action=MessageAction(label="地點", text="places")
+                action=MessageAction(label="模組切換", text="模組")
             ),
-            # Row 2, Col 3: 切換至助理工具箱 (Tab B)
+            # Row 2, Col 3: 📊 視覺看板 (dashboard)
             RichMenuArea(
                 bounds=RichMenuBounds(x=1666, y=843, width=834, height=843),
-                action=RichMenuSwitchAction(
-                    rich_menu_alias_id="richmenu-alias-b",
-                    data="action=switch_rich_menu&target=b"
-                )
-            )
-        ]
-    )
-
-def create_rich_menu_b():
-    """建立 Tab B：生活助理選單 (Assistant Tools Menu)"""
-    return RichMenuRequest(
-        size=RichMenuSize(width=2500, height=1686),
-        selected=False,
-        name="ToDo Bot Assistant Menu (Tab B)",
-        chat_bar_text="▼ 開啟助理工具箱",
-        areas=[
-            # Row 1, Col 1: 待辦模式 (@待辦)
-            RichMenuArea(
-                bounds=RichMenuBounds(x=0, y=0, width=833, height=843),
-                action=MessageAction(label="待辦模式", text="@待辦")
-            ),
-            # Row 1, Col 2: 投資紀錄 (@投資)
-            RichMenuArea(
-                bounds=RichMenuBounds(x=833, y=0, width=833, height=843),
-                action=MessageAction(label="投資紀錄", text="@投資")
-            ),
-            # Row 1, Col 3: 佳句紀錄 (@佳句)
-            RichMenuArea(
-                bounds=RichMenuBounds(x=1666, y=0, width=834, height=843),
-                action=MessageAction(label="佳句紀錄", text="@佳句")
-            ),
-            # Row 2, Col 1: 個人名片 (@名片)
-            RichMenuArea(
-                bounds=RichMenuBounds(x=0, y=843, width=833, height=843),
-                action=MessageAction(label="個人名片", text="@名片")
-            ),
-            # Row 2, Col 2: 視覺看板 (dashboard)
-            RichMenuArea(
-                bounds=RichMenuBounds(x=833, y=843, width=833, height=843),
                 action=MessageAction(label="視覺看板", text="dashboard")
-            ),
-            # Row 2, Col 3: 切換回待辦選單 (Tab A)
-            RichMenuArea(
-                bounds=RichMenuBounds(x=1666, y=843, width=834, height=843),
-                action=RichMenuSwitchAction(
-                    rich_menu_alias_id="richmenu-alias-a",
-                    data="action=switch_rich_menu&target=a"
-                )
             )
         ]
     )
@@ -136,7 +89,7 @@ def upsert_rich_menu_alias(messaging_api: MessagingApi, alias_id: str, rich_menu
         except Exception as update_err:
             print(f"設定 Alias ({alias_id}) 失敗: {create_err} / {update_err}")
 
-def setup_dual_rich_menu():
+def setup_universal_rich_menu():
     configuration = Configuration(access_token=CHANNEL_ACCESS_TOKEN)
 
     with ApiClient(configuration) as api_client:
@@ -144,91 +97,70 @@ def setup_dual_rich_menu():
         messaging_api_blob = MessagingApiBlob(api_client)
 
         print("=" * 60)
-        print("開始設定雙頁籤 Rich Menu System...")
+        print("開始設定 Universal 3x2 多態通用 Rich Menu...")
         print("=" * 60)
 
-        # 1. 建立 Rich Menu A 與 B 結構
+        # 1. 建立 Rich Menu 結構
         try:
-            req_a = create_rich_menu_a()
-            resp_a: RichMenuResponse = messaging_api.create_rich_menu(rich_menu_request=req_a)
-            rich_menu_id_a = resp_a.rich_menu_id
-            print(f"[OK] 成功建立 Rich Menu A (待辦選單): {rich_menu_id_a}")
-
-            req_b = create_rich_menu_b()
-            resp_b: RichMenuResponse = messaging_api.create_rich_menu(rich_menu_request=req_b)
-            rich_menu_id_b = resp_b.rich_menu_id
-            print(f"[OK] 成功建立 Rich Menu B (助理工具箱): {rich_menu_id_b}")
+            req = create_universal_rich_menu()
+            resp: RichMenuResponse = messaging_api.create_rich_menu(rich_menu_request=req)
+            rich_menu_id = resp.rich_menu_id
+            print(f"[OK] 成功建立 Universal Rich Menu: {rich_menu_id}")
         except Exception as e:
             print(f"[ERROR] 建立 Rich Menu 失敗: {e}")
             return
 
-        # 2. 上傳 Rich Menu 圖片 (LINE 規定：必須先上傳圖片才能綁定 Alias 與 Default；圖檔上限 1MB)
+        # 2. 上傳 Rich Menu 圖片
         print("\n" + "-" * 60)
         print("圖片上傳處理中...")
         print("-" * 60)
 
-        img_a_path = "rich_menu_a.png" if os.path.exists("rich_menu_a.png") else "rich_menu.png"
-        img_b_path = "rich_menu_b.png" if os.path.exists("rich_menu_b.png") else img_a_path
+        img_path = None
+        for candidate in ["rich_menu_opt.jpg", "rich_menu.jpg", "rich_menu_a.png", "rich_menu.png"]:
+            if os.path.exists(candidate) and os.path.getsize(candidate) <= 1048576:
+                img_path = candidate
+                break
 
-        # 檢查 Tab A 檔案大小
-        if os.path.exists(img_a_path) and os.path.getsize(img_a_path) > 1048576:
-            print(f"[WARNING] 圖片 [{img_a_path}] 大小為 {os.path.getsize(img_a_path)/1024/1024:.2f}MB，超過 LINE 官方 1MB 限制！")
+        if not img_path:
+            img_path = "rich_menu.png"
 
-        # 檢查 Tab B 檔案大小，若超過 1MB 且有合規的 A 圖，暫時自動退回 A 圖
-        if os.path.exists(img_b_path) and os.path.getsize(img_b_path) > 1048576:
-            print(f"[WARNING] 圖片 [{img_b_path}] 大小為 {os.path.getsize(img_b_path)/1024/1024:.2f}MB，超過 LINE 官方 1MB 限制！")
-            if img_a_path != img_b_path and os.path.getsize(img_a_path) <= 1048576:
-                print(f"[INFO] 為確保部署成功，Tab B 已暫時退回使用合格圖片 [{img_a_path}] ({os.path.getsize(img_a_path)/1024:.0f}KB)。")
-                img_b_path = img_a_path
-
-        if os.path.exists(img_a_path):
+        if os.path.exists(img_path):
+            size_bytes = os.path.getsize(img_path)
+            content_type = "image/jpeg" if img_path.lower().endswith((".jpg", ".jpeg")) else "image/png"
+            print(f"[INFO] 準備上傳圖片: {img_path} ({size_bytes/1024:.0f}KB, {content_type})")
+            if size_bytes > 1048576:
+                print(f"[WARNING] 圖片 [{img_path}] 大小超過 1MB 限制！")
             try:
-                with open(img_a_path, 'rb') as f:
+                with open(img_path, 'rb') as f:
                     messaging_api_blob.set_rich_menu_image(
-                        rich_menu_id=rich_menu_id_a,
+                        rich_menu_id=rich_menu_id,
                         body=f.read(),
-                        _headers={'Content-Type': 'image/png'}
+                        _headers={'Content-Type': content_type}
                     )
-                print(f"[OK] 成功上傳 Tab A 圖片: {img_a_path}")
+                print(f"[OK] 成功上傳圖片: {img_path}")
             except Exception as e:
-                print(f"[ERROR] 上傳 Tab A 圖片失敗: {e}")
+                print(f"[ERROR] 上傳圖片失敗: {e}")
         else:
-            print(f"[WARNING] 未找到圖片 [{img_a_path}]，請放置圖片後重新執行！")
+            print(f"[WARNING] 未找到圖片 [{img_path}]，請放置 2500x1686 圖片後重新執行！")
 
-        if os.path.exists(img_b_path):
-            try:
-                with open(img_b_path, 'rb') as f:
-                    messaging_api_blob.set_rich_menu_image(
-                        rich_menu_id=rich_menu_id_b,
-                        body=f.read(),
-                        _headers={'Content-Type': 'image/png'}
-                    )
-                print(f"[OK] 成功上傳 Tab B 圖片: {img_b_path}")
-            except Exception as e:
-                print(f"[ERROR] 上傳 Tab B 圖片失敗: {e}")
-        else:
-            print(f"[WARNING] 未找到圖片 [{img_b_path}]，請放置圖片後重新執行！")
-
-        # 3. 綁定 Alias (richmenu-alias-a / richmenu-alias-b)
+        # 3. 綁定 Alias
         print("\n" + "-" * 60)
         print("綁定 Rich Menu Alias...")
         print("-" * 60)
-        upsert_rich_menu_alias(messaging_api, "richmenu-alias-a", rich_menu_id_a)
-        upsert_rich_menu_alias(messaging_api, "richmenu-alias-b", rich_menu_id_b)
+        upsert_rich_menu_alias(messaging_api, "richmenu-alias-universal", rich_menu_id)
 
-        # 4. 將 Rich Menu A 設定為全域預設
+        # 4. 設定為全域預設
         try:
-            messaging_api.set_default_rich_menu(rich_menu_id=rich_menu_id_a)
-            print("\n[OK] 成功將 Tab A 設定為全域預設 Rich Menu！")
+            messaging_api.set_default_rich_menu(rich_menu_id=rich_menu_id)
+            print("\n[OK] 成功設定為全域預設 Rich Menu！")
         except Exception as e:
             print(f"[ERROR] 設定預設 Rich Menu 失敗: {e}")
 
         print("\n" + "=" * 60)
-        print("雙頁籤 Rich Menu 設定完成！")
-        print(f" - Tab A ID: {rich_menu_id_a} (Alias: richmenu-alias-a)")
-        print(f" - Tab B ID: {rich_menu_id_b} (Alias: richmenu-alias-b)")
+        print("Universal 3x2 Rich Menu 設定完成！")
+        print(f" - Rich Menu ID: {rich_menu_id} (Alias: richmenu-alias-universal)")
         print("=" * 60 + "\n")
 
 if __name__ == "__main__":
-    setup_dual_rich_menu()
+    setup_universal_rich_menu()
 

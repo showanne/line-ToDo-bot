@@ -147,14 +147,14 @@ class InvestmentModule(BaseModule):
         if t_lower == "ping":
             return "pong 🏓 投資狀態記錄助手運行中", None, None
 
-        if t_lower in ["portfolio", "總覽", "投資總覽", "資產總覽"]:
+        if t_lower in ["portfolio", "cat", "categories", "總覽", "投資總覽", "資產總覽"]:
             summary = db.get_portfolio_summary(user_id)
             if summary["asset_count"] == 0:
                 return "目前尚無投資記錄。點擊下方選單開始新增吧！", get_quick_reply([("➕新增買入", "買入"), ("🔍幫助", "help")]), None
             flex = create_portfolio_summary_flex(summary)
             return None, None, flex
 
-        if t_lower in ["資產", "持股", "股票清單", "明細"]:
+        if t_lower in ["list", "資產", "持股", "股票清單", "明細"]:
             assets = db.list_assets(user_id)
             if not assets:
                 return "目前尚無持股明細。", get_quick_reply([("➕新增買入", "買入")]), None
@@ -169,7 +169,7 @@ class InvestmentModule(BaseModule):
                 return None, None, flex
             return f"找不到持股標的 [{symbol}] 的庫存明細。", None, None
 
-        if t_lower in ["買入", "新增投資"]:
+        if t_lower in ["新增", "買入", "新增投資"]:
             state = {"module": "investment", "action": "add_investment", "stage": "awaiting_symbol", "data": {"asset_type": "台股"}}
             core_db.set_user_state(user_id, state)
             return "請輸入股票標的代碼與名稱（例如：2330 台積電 或 AAPL 蘋果）：", get_quick_reply(["取消"]), None
