@@ -4,12 +4,13 @@
 
 ## 總覽
 
-目前專案可分為四個資料域：
+目前專案可分為四個主要資料域，加上一個基礎模組範例：
 
 - 待辦事項模組：`categories`、`sub_categories`、`items`、`tags`
 - 引用/語錄模組：`quotes`、`quote_tags`、`quote_tag_map`
 - 投資追蹤模組：`investment_assets`、`investment_transactions`
 - 系統狀態模組：`user_states`、`user_contexts`
+- 範例模組：`example_items`
 
 所有核心資料都以 `user_id` 作為資料分界，並以 SQLAlchemy `Base.metadata` 集中管理模型。
 
@@ -164,9 +165,23 @@
 | `tx_date` | TEXT | 交易日期。 |
 | `note` | TEXT | 備註。 |
 
-## 4. 系統狀態資料表
+## 4. 範例模組資料表
 
-### 4.1 `user_states`
+### 4.1 `example_items`
+
+此表是新增模組可複製的最小持久化範例。
+
+| 欄位名稱 | 資料類型 | 描述 |
+| :--- | :--- | :--- |
+| `id` | INTEGER | 主鍵，自動遞增。 |
+| `user_id` | TEXT | LINE 使用者唯一 ID。 |
+| `title` | TEXT | 範例資料標題。 |
+| `note` | TEXT | 可選備註。 |
+| `created_at` | DATETIME | 建立時間。 |
+
+## 5. 系統狀態資料表
+
+### 5.1 `user_states`
 
 儲存 LINE 使用者的對話狀態快取。
 
@@ -175,7 +190,7 @@
 | `user_id` | TEXT | 主鍵，LINE 使用者唯一 ID。 |
 | `state_data` | JSON | 使用者當前狀態資料。 |
 
-### 4.2 `user_contexts`
+### 5.2 `user_contexts`
 
 儲存使用者目前的子助理模式（active mode）。
 
@@ -184,17 +199,17 @@
 | `user_id` | TEXT | 主鍵，LINE 使用者唯一 ID。 |
 | `active_mode` | TEXT | 當前模組模式，例如 `todo`、`quote`、`investment`。 |
 
-## 5. 系統管理表
+## 6. 系統管理表
 
 ### `alembic_version`
 
 此資料表由 Alembic 自動管理，僅用於追蹤資料庫目前遷移版本，不是業務資料表。
 
-## 6. 資料匯出 / 匯入備份說明
+## 7. 資料匯出 / 匯入備份說明
 
 目前專案支援以 SQL 備份檔方式進行資料匯出與還原，這種方式最適合對應既有的 SQLAlchemy 模型結構，並能直接重放到資料庫中。
 
-### 6.1 匯出模式
+### 7.1 匯出模式
 
 匯出主要是將資料以 `INSERT INTO ... VALUES ...` 的 SQL 語句組成，方便直接還原到同一個資料庫結構。
 
@@ -216,7 +231,7 @@
 
 上述 API 均會回傳該模組對應資料表的 SQL 備份內容，適合針對單一功能模組做備份。
 
-### 6.2 匯入模式
+### 7.2 匯入模式
 
 匯入流程會讀取用戶上傳的 SQL 備份內容，逐筆解析 `INSERT` 語句後重新執行到資料庫中。這種方式保持了與匯出時一致的資料重建邏輯。
 
@@ -234,7 +249,7 @@
 
 這些 API 用於將某一個模組的 SQL 備份重新載入到資料庫，讓備份/還原流程可以拆分為模組級別操作。
 
-### 6.3 匯出內容範圍
+### 7.3 匯出內容範圍
 
 目前匯出內容覆蓋以下主表與關聯表：
 
@@ -242,13 +257,13 @@
 - 語錄模組：`quote_tags`、`quotes`、`quote_tag_map`
 - 投資模組：`investment_assets`、`investment_transactions`
 
-### 6.4 使用建議
+### 7.4 使用建議
 
 - 若要做整體資料備份，建議使用 `GET /api/export`。
 - 若只想備份某一個模組，例如待辦資料，則使用 `GET /api/todo/export`。
 - 匯入時必須使用與匯出對應的 SQL 結構，避免在不同版本的資料庫欄位格式之間直接重放。
 
-## 7. 實體關聯圖（ERD）
+## 8. 實體關聯圖（ERD）
 
 ```mermaid
 erDiagram
@@ -349,6 +364,14 @@ erDiagram
     user_contexts {
         string user_id PK
         string active_mode
+    }
+
+    example_items {
+        int id PK
+        string user_id
+        string title
+        text note
+        datetime created_at
     }
 
     categories ||--o{ sub_categories : "has"

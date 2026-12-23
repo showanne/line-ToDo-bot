@@ -12,6 +12,7 @@ from modules.todo.handlers import TodoModule
 from modules.investment.handlers import InvestmentModule
 from modules.quote.handlers import QuoteModule
 from modules.card.handlers import CardModule
+from modules.example.handlers import ExampleModule
 
 class MessageRouter:
     """
@@ -23,7 +24,8 @@ class MessageRouter:
             "todo": TodoModule(),
             "investment": InvestmentModule(),
             "quote": QuoteModule(),
-            "card": CardModule()
+            "card": CardModule(),
+            "example": ExampleModule()
         }
         # 模組切換指令映射
         self.mode_switches = {
@@ -44,7 +46,10 @@ class MessageRouter:
             "mode:quote": "quote",
             "@名片": "card",
             "切換模式:名片": "card",
-            "mode:card": "card"
+            "mode:card": "card",
+            "@範例": "example",
+            "切換模式:範例": "example",
+            "mode:example": "example"
         }
 
     def register_module(self, module):
@@ -64,7 +69,8 @@ class MessageRouter:
                 "house_viewing": "🏠 看房預約助手",
                 "calendar": "📅 日曆事件機器人",
                 "quote": "💬 佳句記錄",
-                "card": "👔 個人名片"
+                "card": "👔 個人名片",
+                "example": "🧩 範例模組"
             }
             display_name = mode_names.get(target_mode, target_mode)
             msg = f"已切換至【{display_name}】模式！"
@@ -98,7 +104,8 @@ class MessageRouter:
                 "todo": "📝 待辦清單",
                 "investment": "📈 投資記錄",
                 "quote": "💬 佳句記錄",
-                "card": "👔 個人名片"
+                "card": "👔 個人名片",
+                "example": "🧩 範例模組"
             }
             curr_name = mode_names.get(active_mode, active_mode)
             msg = f"🤖 當前模式：【{curr_name}】\n\n請選擇欲切換的生活助理模組："
@@ -107,6 +114,7 @@ class MessageRouter:
                 QuickReplyItem(action=MessageAction(label="📈 投資紀錄", text="@投資")),
                 QuickReplyItem(action=MessageAction(label="💬 佳句筆記", text="@佳句")),
                 QuickReplyItem(action=MessageAction(label="👔 個人名片", text="@名片")),
+                QuickReplyItem(action=MessageAction(label="🧩 範例模組", text="@範例")),
             ])
             messaging_api.reply_message(
                 ReplyMessageRequest(
