@@ -1,5 +1,16 @@
+import os
 import unittest
 
+os.environ["DATABASE_URL"] = "sqlite:///test_example.db"
+
+from linebot.v3.messaging.models import FlexContainer
+
+from modules.card.flex_templates import create_card_flex, create_card_help_flex
+from modules.investment.flex_templates import (
+    create_investment_help_flex,
+    create_investment_list_flex,
+    create_portfolio_summary_flex,
+)
 from modules.shared.commands import matches_command
 from modules.shared.flex import (
     create_action_button,
@@ -72,6 +83,36 @@ class SharedModuleUiTest(unittest.TestCase):
         self.assertEqual(card["type"], "bubble")
         self.assertEqual(card["header"]["contents"][0]["text"], "💬 佳句紀錄")
         self.assertEqual(card["footer"]["contents"][0]["contents"][0]["action"]["data"], "edit_quote:8")
+
+    def test_investment_and_card_templates_share_flex_structure(self):
+        templates = [
+            create_investment_help_flex(),
+            create_portfolio_summary_flex({
+                "total_market_value": 120,
+                "total_cost": 100,
+                "total_profit": 20,
+                "total_profit_rate": 20,
+                "asset_count": 1,
+                "by_type": {},
+            }),
+            create_investment_list_flex([{
+                "id": 3,
+                "symbol": "ABC",
+                "name": "Example",
+                "profit": 20,
+                "profit_rate": 20,
+                "quantity": 2,
+                "cost_price": 50,
+                "current_price": 60,
+            }]),
+            create_card_help_flex(),
+            create_card_flex({"name": "Demo"}),
+        ]
+
+        for template in templates:
+            with self.subTest(template=template["header"]["contents"][0]["text"]):
+                FlexContainer.from_dict(template)
+                self.assertIn("backgroundColor", template["header"])
 
 
 if __name__ == "__main__":

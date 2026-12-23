@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>個人名片 Dashboard</title>
+    <link rel="stylesheet" href="/static/dashboard-modules.css">
+</head>
+<body data-theme="card">
+    <main class="dashboard-shell">
+        <header class="dashboard-header">
+            <div>
+                <a class="back-link" href="/dashboard">← 返回模組中心</a>
+                <h1 class="dashboard-title">個人名片</h1>
+                <p class="muted">個人檔案與聯絡資訊</p>
+            </div>
+            <div class="toolbar">
+                <label for="user-select">使用者</label>
+                <select id="user-select" aria-label="選擇使用者"></select>
+                <button id="refresh-dashboard" type="button">重新整理</button>
+            </div>
+        </header>
+        <section class="dashboard-content" aria-live="polite">
+            <p id="dashboard-status" class="dashboard-status">正在準備看板…</p>
+            <div id="metrics" class="metrics-grid"></div>
+            <div id="records" class="records-grid"></div>
+        </section>
+    </main>
+    <script>
+        window.moduleDashboardConfig = {
+            endpoint: "/api/cards/profile",
+            emptyMessage: "尚未建立個人名片。",
+            metrics: (data) => {
+                const profile = data.profile || {};
+                const ready = profile.name && profile.name !== "未填寫";
+                return [{ label: "名片狀態", value: ready ? "已建立" : "尚未設定" }];
+            },
+            records: (data) => {
+                const profile = data.profile || {};
+                if (!profile.name || profile.name === "未填寫") return [];
+                return [{
+                    title: profile.name,
+                    subtitle: [profile.title, profile.company].filter((value) => value && value !== "未填寫").join(" · "),
+                    details: [
+                        { label: "電話", value: profile.phone },
+                        { label: "Email", value: profile.email },
+                        { label: "網站", value: profile.website },
+                        { label: "備註", value: profile.note },
+                    ],
+                }];
+            },
+        };
+    </script>
+    <script src="/static/dashboard-modules.js"></script>
+</body>
+</html>

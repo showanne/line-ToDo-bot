@@ -15,11 +15,13 @@ except Exception:
 
 # 引入 Core 與 Module
 from core.config import CHANNEL_ACCESS_TOKEN, CHANNEL_SECRET
-from core.database import init_db
+from core.database import get_all_user_ids, init_db
 from core.scheduler import start_scheduler
 from core.router import MessageRouter
 from modules.todo.api import todo_api
 from modules.investment.api import investment_api
+from modules.quote.api import quote_api
+from modules.card.api import card_api
 from modules.example.api import example_api
 
 # 1. 初始化 Flask 應用與數據庫
@@ -32,6 +34,8 @@ start_scheduler()
 # 2. 註冊子模組與 Blueprint
 app.register_blueprint(todo_api)
 app.register_blueprint(investment_api)
+app.register_blueprint(quote_api)
+app.register_blueprint(card_api)
 app.register_blueprint(example_api)
 
 # 3. 初始化訊息分發路由器 (Door)
@@ -46,10 +50,30 @@ def health():
     """提供監測工具的健康檢查端點"""
     return jsonify({"status": "ok", "message": "Life Assistant Platform is running"}), 200
 
+@app.get("/api/platform/users")
+def platform_users():
+    return jsonify(get_all_user_ids()), 200
+
 @app.get("/dashboard")
 def dashboard():
-    """提供視覺化看板網頁"""
-    return send_file("dashboard.html")
+    """Provide the module launcher page."""
+    return send_file(os.path.join(app.root_path, "dashboard_index.html"))
+
+
+@app.get("/dashboard/<module_name>")
+def module_dashboard(module_name):
+    """Serve only explicitly registered module dashboard pages."""
+    pages = {
+        "todo": "dashboard.html",
+        "investment": os.path.join("modules", "investment", "dashboard.html"),
+        "quote": os.path.join("modules", "quote", "dashboard.html"),
+        "card": os.path.join("modules", "card", "dashboard.html"),
+        "example": os.path.join("modules", "example", "dashboard.html"),
+    }
+    page = pages.get(module_name)
+    if page is None:
+        abort(404)
+    return send_file(os.path.join(app.root_path, page))
 
 # ------------------------
 # LINE Webhook 入口 (The Door)

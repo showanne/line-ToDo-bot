@@ -1,6 +1,6 @@
 # core/database.py
 import os
-from sqlalchemy import create_engine, Column, String, JSON
+from sqlalchemy import create_engine, Column, String, JSON, select, union
 from sqlalchemy.orm import declarative_base, sessionmaker, scoped_session
 from core.config import APP_ENV, DATABASE_URL
 
@@ -76,6 +76,27 @@ def get_or_create(session, model, **kwargs):
     session.add(instance)
     session.flush()
     return instance
+
+
+def get_all_user_ids():
+    """Return user IDs present in any registered model table."""
+    user_columns = []
+    for table in Base.metadata.tables.values():
+        for column_name in ("user_id", "sender_user_id", "recipient_user_id"):
+            if column_name in table.c:
+                user_columns.append(table.c[column_name])
+
+    if not user_columns:
+        return []
+
+    queries = [
+        select(column).where(column.is_not(None))
+        for column in user_columns
+    ]
+    combined = union(*queries).subquery()
+    statement = select(combined.c[0]).order_by(combined.c[0])
+    with engine.connect() as connection:
+        return [row[0] for row in connection.execute(statement) if row[0]]
 
 # --- 使用者對話狀態管理 ---
 

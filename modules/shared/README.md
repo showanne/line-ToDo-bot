@@ -36,15 +36,19 @@ Do not duplicate the shared header, action, or empty-state structure.
 
 ## Dashboard contract
 
-The Dashboard should provide one shared shell and module-owned content:
+The Dashboard uses a platform launcher and independent module pages:
 
-- Shared shell: module navigation, user selector, page title, loading/error/empty
-  states, and common action feedback.
-- Module content: summary, filters, list/table fields, and module-specific forms.
-- Modules expose data only through their own registered API Blueprint.
+- `/dashboard` is the module launcher; each card links to one module dashboard.
+- Todo remains at `/dashboard/todo`. Other modules own a separate page and theme.
+- Reuse `static/dashboard-modules.css` and `static/dashboard-modules.js` for the
+  common layout, user selector, loading/error/empty states, and safe text rendering.
+- The shared user selector uses `/api/platform/users`, which collects identities
+  from registered module tables.
+- Module content and data access remain module-owned. Pages should use their
+  module's registered API Blueprint, not another module's models.
 - API list responses should include `status` and `items`; pagination metadata
   should use `page`, `page_size`, and `total` when pagination is implemented.
 - Mutations should return a success status and resource identifier where useful.
 
-The current Dashboard is Todo-specific. New modules should not add special cases
-to its client code until the shared shell and module navigation are implemented.
+The current Investment, Quote, Card, and Example dashboards are read-only views.
+Their write workflows continue to use LINE commands or the existing REST APIs.

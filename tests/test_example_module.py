@@ -3,7 +3,7 @@ import unittest
 
 os.environ["DATABASE_URL"] = "sqlite:///test_example.db"
 
-from core.database import Base, init_db, db_session, engine
+from core.database import Base, get_all_user_ids, init_db, db_session, engine
 from modules.todo import models as todo_models
 from modules.investment import models as investment_models
 from modules.quote import models as quote_models
@@ -51,6 +51,11 @@ class ExampleModuleModelTest(unittest.TestCase):
 
         self.assertEqual([item.title for item in items_a], ["A"])
         self.assertEqual([item.title for item in items_b], ["B"])
+
+    def test_platform_user_list_includes_module_users(self):
+        db.add_example_item("example-only-user", "Example")
+
+        self.assertIn("example-only-user", get_all_user_ids())
 
 
 if __name__ == "__main__":

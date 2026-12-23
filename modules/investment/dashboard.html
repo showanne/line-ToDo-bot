@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>投資記錄 Dashboard</title>
+    <link rel="stylesheet" href="/static/dashboard-modules.css">
+</head>
+<body data-theme="investment">
+    <main class="dashboard-shell">
+        <header class="dashboard-header">
+            <div>
+                <a class="back-link" href="/dashboard">← 返回模組中心</a>
+                <div class="dashboard-title-row"><h1 class="dashboard-title">投資記錄</h1></div>
+                <p class="muted">資產配置、投入成本與目前損益</p>
+            </div>
+            <div class="toolbar">
+                <label for="user-select">使用者</label>
+                <select id="user-select" aria-label="選擇使用者"></select>
+                <button id="refresh-dashboard" type="button">重新整理</button>
+            </div>
+        </header>
+        <section class="dashboard-content" aria-live="polite">
+            <p id="dashboard-status" class="dashboard-status">正在準備看板…</p>
+            <div id="metrics" class="metrics-grid"></div>
+            <div id="records" class="records-grid"></div>
+        </section>
+    </main>
+    <script>
+        const formatNumber = (value) => Number(value || 0).toLocaleString("zh-TW", { maximumFractionDigits: 2 });
+        window.moduleDashboardConfig = {
+            endpoint: "/api/investment/summary",
+            emptyMessage: "目前沒有投資資產。",
+            metrics: (data) => [
+                { label: "資產數量", value: data.asset_count || 0 },
+                { label: "投入成本", value: formatNumber(data.total_cost) },
+                { label: "目前市值", value: formatNumber(data.total_market_value) },
+                { label: "損益", value: `${formatNumber(data.total_profit)} (${Number(data.total_profit_rate || 0).toFixed(2)}%)` },
+            ],
+            records: (data) => (data.assets || []).map((asset) => ({
+                title: `${asset.symbol || ""} ${asset.name || ""}`.trim(),
+                subtitle: asset.asset_type || "",
+                details: [
+                    { label: "持有數量", value: asset.quantity },
+                    { label: "成本均價", value: formatNumber(asset.cost_price) },
+                    { label: "目前現價", value: formatNumber(asset.current_price) },
+                    { label: "市值", value: formatNumber(asset.market_value) },
+                    { label: "損益", value: `${formatNumber(asset.profit)} (${Number(asset.profit_rate || 0).toFixed(2)}%)` },
+                ],
+            })),
+        };
+    </script>
+    <script src="/static/dashboard-modules.js"></script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>佳句筆記 Dashboard</title>
+    <link rel="stylesheet" href="/static/dashboard-modules.css">
+</head>
+<body data-theme="quote">
+    <main class="dashboard-shell">
+        <header class="dashboard-header">
+            <div>
+                <a class="back-link" href="/dashboard">← 返回模組中心</a>
+                <h1 class="dashboard-title">佳句筆記</h1>
+                <p class="muted">收藏的句子、來源與標籤</p>
+            </div>
+            <div class="toolbar">
+                <label for="user-select">使用者</label>
+                <select id="user-select" aria-label="選擇使用者"></select>
+                <button id="refresh-dashboard" type="button">重新整理</button>
+            </div>
+        </header>
+        <section class="dashboard-content" aria-live="polite">
+            <p id="dashboard-status" class="dashboard-status">正在準備看板…</p>
+            <div id="metrics" class="metrics-grid"></div>
+            <div id="records" class="records-grid"></div>
+        </section>
+    </main>
+    <script>
+        window.moduleDashboardConfig = {
+            endpoint: "/api/quotes",
+            emptyMessage: "目前沒有收藏的佳句。",
+            metrics: (data) => [{ label: "收藏數", value: (data.items || []).length }],
+            records: (data) => (data.items || []).map((quote) => ({
+                title: quote.content,
+                subtitle: `${quote.source || "未填來源"} · ${quote.speaker || "未填作者"}`,
+                details: [
+                    { label: "標籤", value: (quote.tags || []).map((tag) => `#${tag}`).join(" ") || "無" },
+                    { label: "建立時間", value: quote.created_at ? new Date(quote.created_at).toLocaleDateString("zh-TW") : "未提供" },
+                ],
+            })),
+        };
+    </script>
+    <script src="/static/dashboard-modules.js"></script>
+</body>
+</html>

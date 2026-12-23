@@ -1,5 +1,10 @@
 # modules/investment/flex_templates.py
 from linebot.v3.messaging.models import QuickReply, QuickReplyItem, MessageAction
+from modules.shared.flex import (
+    create_module_bubble,
+    create_module_carousel,
+    create_navigation_footer,
+)
 
 def get_quick_reply(options):
     if not options: return None
@@ -13,19 +18,12 @@ def get_quick_reply(options):
     return QuickReply(items=items)
 
 def create_investment_navigation_footer():
-    def btn(label, text):
-        return {"type": "button", "style": "link", "height": "sm", "action": {"type": "message", "label": label, "text": text}}
-
-    row1 = [btn("📊 投資總覽", "portfolio"), btn("🔍 探索幫助", "help")]
-    row2 = [btn("➕ 新增買入", "買入"), btn("📈 股票清單", "資產")]
-
-    return {
-        "type": "box", "layout": "vertical", "margin": "md", "contents": [
-            {"type": "separator", "color": "#EEEEEE", "margin": "sm"},
-            {"type": "box", "layout": "horizontal", "contents": row1},
-            {"type": "box", "layout": "horizontal", "contents": row2}
-        ]
-    }
+    return create_navigation_footer([
+        {"label": "📊 投資總覽", "value": "portfolio", "style": "link"},
+        {"label": "🔍 探索幫助", "value": "help", "style": "link"},
+        {"label": "➕ 新增買入", "value": "買入", "style": "link"},
+        {"label": "📈 股票清單", "value": "資產", "style": "link"},
+    ])
 
 def create_portfolio_summary_flex(summary):
     total_market = summary["total_market_value"]
@@ -67,14 +65,12 @@ def create_portfolio_summary_flex(summary):
                 ]
             })
 
-    return {
-        "type": "bubble",
-        "header": {"type": "box", "layout": "vertical", "backgroundColor": "#2C3E50", "paddingAll": "12px", "contents": [
-            {"type": "text", "text": "💰 投資組合資產總覽", "weight": "bold", "size": "lg", "color": "#ffffff", "align": "center"}
-        ]},
-        "body": {"type": "box", "layout": "vertical", "contents": body_contents},
-        "footer": create_investment_navigation_footer()
-    }
+    return create_module_bubble(
+        "💰 投資組合資產總覽",
+        body_contents,
+        footer_contents=[create_investment_navigation_footer()],
+        header_color="#2C3E50",
+    )
 
 def create_investment_detail_flex(asset):
     if not asset:
@@ -83,12 +79,9 @@ def create_investment_detail_flex(asset):
     total_value = asset["quantity"] * asset["current_price"]
     purchase_place = asset.get("purchase_place") or "未填"
 
-    return {
-        "type": "bubble",
-        "header": {"type": "box", "layout": "vertical", "backgroundColor": "#2C3E50", "paddingAll": "12px", "contents": [
-            {"type": "text", "text": f"📈 {asset['symbol']} {asset['name']}", "weight": "bold", "size": "lg", "color": "#ffffff", "align": "center"}
-        ]},
-        "body": {"type": "box", "layout": "vertical", "spacing": "md", "contents": [
+    return create_module_bubble(
+        f"📈 {asset['symbol']} {asset['name']}",
+        [
             {"type": "box", "layout": "horizontal", "contents": [
                 {"type": "text", "text": "類型", "size": "xs", "color": "#888888", "flex": 1},
                 {"type": "text", "text": asset["asset_type"], "size": "xs", "weight": "bold", "align": "end", "flex": 1}
@@ -117,9 +110,10 @@ def create_investment_detail_flex(asset):
                 {"type": "text", "text": "損益", "size": "xs", "color": "#888888", "flex": 1},
                 {"type": "text", "text": f"{asset['profit']:,.0f} ({asset['profit_rate']:.2f}%)", "size": "xs", "weight": "bold", "color": "#E74C3C" if asset['profit'] >= 0 else "#27AE60", "align": "end", "flex": 1}
             ]}
-        ]},
-        "footer": create_investment_navigation_footer()
-    }
+        ],
+        footer_contents=[create_investment_navigation_footer()],
+        header_color="#2C3E50",
+    )
 
 
 def create_investment_list_flex(assets):
@@ -158,24 +152,21 @@ def create_investment_list_flex(assets):
 
         if contents: contents.pop()
 
-        bubbles.append({
-            "type": "bubble",
-            "header": {"type": "box", "layout": "vertical", "backgroundColor": "#34495E", "paddingAll": "12px", "contents": [
-                {"type": "text", "text": f"📈 持股明細卡片 ({idx+1}/{len(chunks)})", "weight": "bold", "size": "md", "color": "#ffffff", "align": "center"}
-            ]},
-            "body": {"type": "box", "layout": "vertical", "contents": contents},
-            "footer": create_investment_navigation_footer()
-        })
+        bubbles.append(
+            create_module_bubble(
+                f"📈 持股明細卡片 ({idx+1}/{len(chunks)})",
+                contents,
+                footer_contents=[create_investment_navigation_footer()],
+                header_color="#34495E",
+            )
+        )
 
-    return {"type": "carousel", "contents": bubbles} if len(bubbles) > 1 else bubbles[0]
+    return create_module_carousel(bubbles)
 
 def create_investment_help_flex():
-    return {
-        "type": "bubble",
-        "header": {"type": "box", "layout": "vertical", "backgroundColor": "#2980B9", "paddingAll": "12px", "contents": [
-            {"type": "text", "text": "💡 投資助手使用指南", "weight": "bold", "size": "lg", "color": "#ffffff", "align": "center"}
-        ]},
-        "body": {"type": "box", "layout": "vertical", "spacing": "md", "contents": [
+    return create_module_bubble(
+        "💡 投資助手使用指南",
+        [
             {"type": "text", "text": "1. 快捷買入新增", "weight": "bold", "size": "sm", "color": "#2c3e50"},
             {"type": "text", "text": "語法：投資 + 類別 + 標的代碼 名稱 + 買入 數量 @ 買入價\n範例：投資 + 台股 + 2330 台積電 + 買入 1000 @ 600", "size": "xs", "color": "#555555", "wrap": True},
             {"type": "separator", "color": "#EEEEEE"},
@@ -184,6 +175,7 @@ def create_investment_help_flex():
             {"type": "separator", "color": "#EEEEEE"},
             {"type": "text", "text": "3. 更新現價與維護", "weight": "bold", "size": "sm", "color": "#2c3e50"},
             {"type": "text", "text": "• 更新現價：更新 2330 650\n• 刪除標的：刪除投資 <ID>", "size": "xs", "color": "#555555", "wrap": True}
-        ]},
-        "footer": create_investment_navigation_footer()
-    }
+        ],
+        footer_contents=[create_investment_navigation_footer()],
+        header_color="#2980B9",
+    )

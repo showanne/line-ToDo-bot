@@ -449,13 +449,16 @@ awaiting_symbol -> awaiting_qty_price -> clear state
 
 #### Web Dashboard
 
-Dashboard 採「平台共用外框、模組自有內容」：
+Dashboard 採「平台入口、模組獨立頁、共用設計系統」：
 
-- 共用外框：模組導覽、使用者選擇、頁面標題、載入／錯誤／空資料狀態、操作回饋。
-- 模組內容：摘要、篩選條件、欄位、圖表與專屬表單。
+- `/dashboard` 是模組入口頁，連結至各模組自己的 Dashboard。
+- `/dashboard/todo` 保留 Todo 看板及其 CRUD、篩選與自動刷新功能。
+- Investment、Quote、Card、Example 分別使用 `/dashboard/investment`、`/dashboard/quote`、`/dashboard/card`、`/dashboard/example`。
+- 各頁有獨立內容與主題色；共用使用者選擇、載入／錯誤／空資料呈現及視覺樣式。
+- 使用者清單由 `/api/platform/users` 彙整各模組資料來源。
 - 模組只經由自己的 Blueprint 提供資料，不直接呼叫其他模組的資料模型。
 - 列表 API 使用 `status` 與 `items`；支援分頁時使用 `page`、`page_size`、`total`。
-- 目前 `dashboard.html` 仍是 Todo 專用頁面；共用 Dashboard 外框尚未完成，不應為每個模組重複新增 Dashboard 特例。
+- Todo 提供互動式管理；目前其他模組頁面提供唯讀摘要與資料檢視，寫入仍使用 LINE 指令或 REST API。
 
 Dashboard 共用契約詳見 [modules/shared/README.md](D:/Git-Repo-Project/line-ToDo-bot/modules/shared/README.md)。
 
@@ -679,9 +682,10 @@ edit_card:
    - 加入 `mode_switches`
    - 加入模式選單與顯示名稱
 9. 在 [app.py](D:/Git-Repo-Project/line-ToDo-bot/app.py) 註冊 Blueprint。
-10. 新增模組 README。
-11. 新增核心指令與資料 CRUD 測試。
-12. 透過 `/health`、`/callback` 與 API 驗證。
+10. 在 `app.py` 註冊模組 Dashboard 路徑，並新增 `modules/<name>/dashboard.html`；沿用共用樣式與頁面契約。
+11. 新增模組 README。
+12. 新增核心指令與資料 CRUD 測試。
+13. 透過 `/health`、`/callback`、Dashboard 與 API 驗證。
 
 新增模組的最低驗證項目：
 
@@ -698,20 +702,25 @@ edit_card:
 
 ## 11. Web Dashboard 規格
 
-Dashboard 位於 [dashboard.html](D:/Git-Repo-Project/line-ToDo-bot/dashboard.html)。
+Dashboard 入口位於 `/dashboard`，並提供獨立模組頁：
 
-能力：
+| 路徑 | 頁面 |
+|---|---|
+| `/dashboard` | 模組入口 |
+| `/dashboard/todo` | Todo 看板 |
+| `/dashboard/investment` | 投資記錄 |
+| `/dashboard/quote` | 佳句筆記 |
+| `/dashboard/card` | 個人名片 |
+| `/dashboard/example` | 範例模組 |
 
-- 顯示 Todo 資料
-- 使用者切換
-- 新增、編輯、刪除、復原與完成
-- 分類、標籤與地點篩選
-- 約 30 秒自動刷新
+各模組頁可以使用自己的主題色與資料呈現方式，並共用 `static/dashboard-modules.css`、`static/dashboard-modules.js` 所提供的基本樣式、使用者選擇及載入／錯誤／空狀態處理。
+
+Todo 保留新增、編輯、刪除、復原、完成、分類／標籤／地點篩選及約 30 秒自動刷新。Investment、Quote、Card、Example 目前提供唯讀資料檢視；其新增／編輯／刪除仍使用 LINE 指令或 REST API。
 
 未來模組 Dashboard 需要：
 
-- 加入 API 摘要端點
-- 加入使用者篩選參數
+- 在 `app.py` 的白名單路徑表註冊自己的 Dashboard 頁
+- 加入使用者篩選參數與 API 摘要端點
 - 明確提供讀取、建立、更新與刪除操作
 - 不直接存取模組以外的資料庫 session
 

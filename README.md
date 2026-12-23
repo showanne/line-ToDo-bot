@@ -70,9 +70,12 @@
 
 ### 5. 數據看板 (Visualization Dashboard)
 
-- **現代化 Web 介面**：提供 `/dashboard` 專屬網頁，採用響應式賽博朋克風格卡片設計，適合在大螢幕上管理任務。
-- **多使用者切換 (User Switcher)**：頂部選單可切換檢視特定 LINE User ID 或檢視全域事項。
-- **互動式 CRUD 彈窗**：點擊「新增單位」或卡片上的「編輯」按鈕，可直接透過視窗修改標題、主分類、子分類、標籤、地點與完成狀態。
+- **模組入口頁**：`/dashboard` 提供 Todo、投資、佳句、名片與範例模組的獨立看板入口。
+- **各模組獨立 Dashboard**：Todo 位於 `/dashboard/todo`；Investment、Quote、Card、Example 各有獨立頁面與識別色系。
+- **共用設計系統**：模組頁共用使用者選擇、載入／錯誤／空狀態與基本版型，但維持各自內容與操作。
+- **多使用者切換 (User Switcher)**：各模組頁可切換要檢視的 LINE User ID。
+- **Todo 互動式 CRUD 彈窗**：可修改待辦標題、主分類、子分類、標籤、地點與完成狀態。
+- **模組資料檢視**：投資、佳句、名片與範例目前提供唯讀列表／摘要；各自 CRUD 仍走 LINE 指令或 REST API。
 - **列內快速操作 (Inline Actions)**：事項表格右側提供一鍵完成/取消完成、編輯彈窗開啟、刪除與一鍵復原按鈕。
 - **維度導覽側邊欄**：左側自動彙總所有主分類、標籤與地點，並即時顯示未完成事項的數量與篩選狀態。
 - **動態過濾與自動同步**：點擊側邊欄即可即時過濾事項；看板具備 30 秒自動刷新機制，確保網頁與 LINE Bot 資料無縫同步。
@@ -248,8 +251,9 @@
 
 ### 📊 視覺化看板 (Dashboard)
 
-- **URL**: `GET /dashboard`
-- **說明**: 進入現代化 Web 看板，即時查看分類統計與事項卡片。
+- **入口**: `GET /dashboard` - 開啟模組選擇頁。
+- **Todo**: `GET /dashboard/todo` - 開啟待辦事項管理看板。
+- **其他模組**: `/dashboard/investment`、`/dashboard/quote`、`/dashboard/card`、`/dashboard/example`。
 
 ### 📡 RESTful API 與 JSON 資料端點
 
