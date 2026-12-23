@@ -19,6 +19,7 @@ from modules.todo.flex_templates import (
     create_simple_list_flex,
     create_help_flex_message
 )
+from modules.shared.commands import matches_command
 
 class TodoModule(BaseModule):
     @property
@@ -74,7 +75,7 @@ class TodoModule(BaseModule):
 
     def _handle_stateful_message(self, user_id, state, text):
         action = state.get("action"); t = text.strip()
-        if t.lower() == "取消":
+        if matches_command(t, "cancel"):
             core_db.clear_user_state(user_id)
             return "操作已取消。", None, None
 
@@ -201,7 +202,7 @@ class TodoModule(BaseModule):
     def _handle_command(self, user_id, text):
         t = text.strip()
 
-        if t.lower() in ["help", "幫助", "指令"]:
+        if matches_command(t, "help"):
             return None, None, create_help_flex_message()
 
         if t.lower() == "ping":
@@ -330,7 +331,7 @@ class TodoModule(BaseModule):
             else:
                 return f"找不到地點在 @{place_name} 的待辦事項。", None, None
 
-        if t.startswith("list") or t == "所有待辦":
+        if t.lower().startswith("list") or matches_command(t, "list", aliases=("所有待辦",)):
             offset = 0
             if "@" in t:
                 try: offset = int(t.split("@")[1].strip())

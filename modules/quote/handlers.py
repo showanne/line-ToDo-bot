@@ -9,6 +9,7 @@ from modules.base_module import BaseModule
 from modules.quote import models as db
 from modules.quote.api import quote_api
 from modules.quote.flex_templates import build_quote_help_flex, build_quote_success_flex, build_quote_flex_message
+from modules.shared.commands import matches_command
 
 
 class QuoteModule(BaseModule):
@@ -64,12 +65,12 @@ class QuoteModule(BaseModule):
 
         t_lower = text.lower()
 
-        if t_lower in ["help", "幫助", "說明", "指令"]:
+        if matches_command(text, "help"):
             flex = build_quote_help_flex()
             self._reply_with_flex(messaging_api, reply_token, None, None, flex)
             return
 
-        if t_lower in ["list", "列出佳句", "quotes", "佳句列表"]:
+        if matches_command(text, "list", aliases=("列出佳句", "quotes", "佳句列表")):
             quotes = db.list_quotes(user_id, limit=20)
             if not quotes:
                 self._reply(messaging_api, reply_token, "目前還沒有任何佳句記錄。")
@@ -137,7 +138,7 @@ class QuoteModule(BaseModule):
 
     def _handle_stateful_message(self, user_id, state, text):
         t = text.strip()
-        if t.lower() == "取消":
+        if matches_command(t, "cancel"):
             core_db.clear_user_state(user_id)
             return "操作已取消。", None, None
 

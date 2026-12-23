@@ -415,7 +415,51 @@ awaiting_symbol -> awaiting_qty_price -> clear state
 
 新模組應以以下基礎為最低要求。
 
-### 9.1 目錄結構
+### 9.1 共用使用者體驗契約
+
+#### 指令語意
+
+所有模組應遵循一致的指令意圖；可依領域增加別名，但不要改變共同語意。
+
+| 語意 | 建議預設指令 | 規則 |
+|---|---|---|
+| Help | `help`、`幫助`、`說明`、`指令` | 回傳本模組操作說明 |
+| List | `list`、`清單`、`列表` | 回傳本模組主要資料清單 |
+| Add | `新增` | 啟動新增或直接建立資料 |
+| Edit | `編輯 <ID>` | 編輯指定資料；若不適用可不提供 |
+| Delete | `刪除 <ID>` | 刪除指定資料；需回覆結果 |
+| Search | `搜尋 <條件>` | 搜尋模組資料；依模組需求提供 |
+| Stats | `統計` | 回傳數量或摘要；依模組需求提供 |
+| Cancel | `取消` | 中止目前流程並清除模組 state |
+
+參數解析、資料驗證與領域專用指令由模組自行負責。共用 alias 與比對 helper 位於 `modules/shared/commands.py`。
+
+#### LINE 清單與卡片
+
+所有模組清單卡片應採一致的結構：
+
+1. 頁首：模組識別標題，統一字級、對齊與內距。
+2. 內容：優先呈現最重要欄位；次要欄位使用較弱的視覺層級。
+3. 操作區：一致排列主要／次要操作，破壞性操作應清楚標示。
+4. 導覽區：使用共同分隔線、欄位排列與指令樣式。
+5. 空狀態：說明沒有資料的原因，並提供新增等下一步操作。
+6. 長清單：應設計分頁或分批呈現，不可靜默截斷資料。
+
+視覺基礎色彩與元件位於 `modules/shared/flex.py`。模組可以自訂資料內容與主題色，但應沿用共用元件的結構。
+
+#### Web Dashboard
+
+Dashboard 採「平台共用外框、模組自有內容」：
+
+- 共用外框：模組導覽、使用者選擇、頁面標題、載入／錯誤／空資料狀態、操作回饋。
+- 模組內容：摘要、篩選條件、欄位、圖表與專屬表單。
+- 模組只經由自己的 Blueprint 提供資料，不直接呼叫其他模組的資料模型。
+- 列表 API 使用 `status` 與 `items`；支援分頁時使用 `page`、`page_size`、`total`。
+- 目前 `dashboard.html` 仍是 Todo 專用頁面；共用 Dashboard 外框尚未完成，不應為每個模組重複新增 Dashboard 特例。
+
+Dashboard 共用契約詳見 [modules/shared/README.md](D:/Git-Repo-Project/line-ToDo-bot/modules/shared/README.md)。
+
+### 9.2 目錄結構
 
 建議：
 
@@ -440,7 +484,7 @@ modules/
 | `flex_templates.py` | LINE Flex JSON 建構 |
 | `README.md` | 模組指令與規格說明 |
 
-### 9.2 Handler 必須繼承 `BaseModule`
+### 9.3 Handler 必須繼承 `BaseModule`
 
 實作介面：
 
@@ -489,7 +533,7 @@ Handler 不應直接操作其他模組資料表，應透過本模組的 `models.
 | `reply_text()` | 回覆 Text Message |
 | `reply_flex()` | 回覆 Flex Message |
 
-### 9.3 Module 命名與介面規範
+### 9.4 Module 命名與介面規範
 
 每個模組至少需提供：
 
@@ -502,7 +546,7 @@ Handler 不應直接操作其他模組資料表，應透過本模組的 `models.
 | `ping` 指令 | 建議提供健康回覆 |
 | state 行為 | 多步驟流程需要支援取消與清除 |
 
-### 9.4 模型與資料隔離
+### 9.5 模型與資料隔離
 
 所有資料都應包含使用者識別欄位：
 
@@ -526,7 +570,7 @@ Handler 不應直接操作其他模組資料表，應透過本模組的 `models.
 
 模組模型應匯入共用的 `Base` 與 `db_session`，不得自行建立另一套應用層 session。
 
-### 9.5 資料庫 Migration
+### 9.6 資料庫 Migration
 
 新增資料表或欄位時：
 
@@ -543,7 +587,7 @@ alembic revision --autogenerate -m "add xxx module"
 
 不要只依賴模組 import 時建立資料表。
 
-### 9.6 REST API Blueprint
+### 9.7 REST API Blueprint
 
 建議：
 
@@ -568,7 +612,7 @@ REST API 應包含：
 app.register_blueprint(xxx_api)
 ```
 
-### 9.7 LINE 回覆共用規則
+### 9.8 LINE 回覆共用規則
 
 文字回覆：
 
@@ -603,7 +647,7 @@ delete_quote:5
 edit_card:
 ```
 
-### 9.8 共用回覆指令
+### 9.9 共用回覆指令
 
 建議新模組均支援：
 

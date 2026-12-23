@@ -3,8 +3,10 @@ from modules.example import models as db
 from modules.example.api import example_api
 from modules.example.flex_templates import (
     create_example_help_flex,
+    create_example_list_flex,
     get_example_quick_reply,
 )
+from modules.shared.commands import matches_command
 
 
 class ExampleModule(BaseModule):
@@ -32,14 +34,14 @@ class ExampleModule(BaseModule):
         state = self.get_user_state(user_id)
 
         if state:
-            if text.lower() == "取消":
+            if matches_command(text, "cancel"):
                 self.cancel_state(messaging_api, reply_token, user_id)
                 return
             self._handle_stateful_message(messaging_api, user_id, state, text, reply_token)
             return
 
         text_lower = text.lower()
-        if text_lower in ["help", "幫助", "說明"]:
+        if matches_command(text, "help"):
             self.reply_flex(
                 messaging_api,
                 reply_token,
@@ -53,7 +55,7 @@ class ExampleModule(BaseModule):
             self.reply_text(messaging_api, reply_token, "pong 🧩 範例模組運行中")
             return
 
-        if text == "新增":
+        if matches_command(text, "add"):
             self.begin_state(user_id, action="add_item", stage="awaiting_title")
             self.reply_text(
                 messaging_api,
@@ -63,21 +65,13 @@ class ExampleModule(BaseModule):
             )
             return
 
-        if text_lower in ["list", "清單", "列表"]:
+        if matches_command(text, "list"):
             items = db.list_example_items(user_id)
-            if not items:
-                self.reply_text(
-                    messaging_api,
-                    reply_token,
-                    "目前沒有範例資料。",
-                    quick_reply=get_example_quick_reply(),
-                )
-                return
-            lines = [f"#{item.id} {item.title}" for item in items]
-            self.reply_text(
+            self.reply_flex(
                 messaging_api,
                 reply_token,
-                "\n".join(lines),
+                create_example_list_flex(items),
+                alt_text="範例資料清單",
                 quick_reply=get_example_quick_reply(),
             )
             return

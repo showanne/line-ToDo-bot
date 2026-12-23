@@ -12,6 +12,7 @@ from modules.investment.flex_templates import (
     create_investment_help_flex,
     create_investment_detail_flex
 )
+from modules.shared.commands import matches_command
 
 class InvestmentModule(BaseModule):
     @property
@@ -100,7 +101,7 @@ class InvestmentModule(BaseModule):
 
     def _handle_stateful_message(self, user_id, state, text):
         action = state.get("action"); t = text.strip()
-        if t.lower() == "取消":
+        if matches_command(t, "cancel"):
             core_db.clear_user_state(user_id)
             return "操作已取消。", None, None
 
@@ -141,7 +142,7 @@ class InvestmentModule(BaseModule):
         t = text.strip()
         t_lower = t.lower()
 
-        if t_lower in ["help", "幫助", "說明"]:
+        if matches_command(t, "help"):
             return None, None, create_investment_help_flex()
 
         if t_lower == "ping":
@@ -154,7 +155,7 @@ class InvestmentModule(BaseModule):
             flex = create_portfolio_summary_flex(summary)
             return None, None, flex
 
-        if t_lower in ["list", "資產", "持股", "股票清單", "明細"]:
+        if matches_command(t, "list", aliases=("資產", "持股", "股票清單", "明細")):
             assets = db.list_assets(user_id)
             if not assets:
                 return "目前尚無持股明細。", get_quick_reply([("➕新增買入", "買入")]), None

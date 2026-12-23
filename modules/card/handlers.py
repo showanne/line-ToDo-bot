@@ -5,6 +5,7 @@ from modules.base_module import BaseModule
 from modules.card import models as db
 from modules.card.api import card_api
 from modules.card.flex_templates import create_card_flex, create_card_help_flex
+from modules.shared.commands import matches_command
 
 
 class CardModule(BaseModule):
@@ -47,11 +48,11 @@ class CardModule(BaseModule):
             return
 
         t_lower = text.lower()
-        if t_lower in ["help", "幫助", "說明", "指令"]:
+        if matches_command(text, "help"):
             self._reply_with_flex(messaging_api, reply_token, None, create_card_help_flex())
             return
 
-        if t_lower in ["list", "card", "名片", "我的名片", "show card"]:
+        if matches_command(text, "list", aliases=("card", "名片", "我的名片", "show card")):
             profile = db.get_profile(user_id)
             self._reply_with_flex(messaging_api, reply_token, None, create_card_flex(profile))
             return
@@ -88,7 +89,7 @@ class CardModule(BaseModule):
 
     def _handle_stateful_message(self, user_id, state, text):
         t = text.strip()
-        if t.lower() == "取消":
+        if matches_command(t, "cancel"):
             core_db.clear_user_state(user_id)
             return "操作已取消。", None
 
