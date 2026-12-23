@@ -1,0 +1,68 @@
+:root {
+    color-scheme: dark;
+    --ui-canvas: #0b0d12;
+    --ui-sidebar-glass: rgba(15, 15, 18, 0.95);
+    --ui-surface: #141821;
+    --ui-surface-raised: #1a202b;
+    --ui-text: #e8edf5;
+    --ui-text-muted: #9aa5b5;
+    --ui-border: rgba(255, 255, 255, 0.09);
+    --ui-accent: #e67e22;
+    --ui-accent-soft: rgba(230, 126, 34, 0.13);
+    --ui-accent-border: rgba(230, 126, 34, 0.5);
+    --ui-accent-glow: rgba(230, 126, 34, 0.1);
+    --ui-success: #27ae60;
+    --ui-warning: #e67e22;
+    --ui-info: #3498db;
+    --ui-danger: #e74c3c;
+    --ui-focus: #00fff2;
+    --ui-font-body: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    --ui-font-display: "Chakra Petch", "Noto Sans TC", sans-serif;
+    --ui-radius-sm: 8px;
+    --ui-radius-card: 13px;
+    --ui-space-1: 4px;
+    --ui-space-2: 8px;
+    --ui-space-3: 12px;
+    --ui-space-4: 16px;
+    --ui-space-6: 24px;
+}
+
+[data-theme="todo"] {
+    --ui-accent: #e67e22;
+    --ui-accent-soft: rgba(230, 126, 34, 0.13);
+    --ui-accent-border: rgba(230, 126, 34, 0.5);
+    --ui-accent-glow: rgba(230, 126, 34, 0.1);
+}
+
+[data-theme="investment"] {
+    --ui-accent: #38bdf8;
+    --ui-accent-soft: rgba(56, 189, 248, 0.13);
+    --ui-accent-border: rgba(56, 189, 248, 0.5);
+    --ui-accent-glow: rgba(56, 189, 248, 0.1);
+}
+
+[data-theme="quote"] {
+    --ui-accent: #c084fc;
+    --ui-accent-soft: rgba(192, 132, 252, 0.13);
+    --ui-accent-border: rgba(192, 132, 252, 0.5);
+    --ui-accent-glow: rgba(192, 132, 252, 0.1);
+}
+
+[data-theme="card"] {
+    --ui-accent: #34d399;
+    --ui-accent-soft: rgba(52, 211, 153, 0.13);
+    --ui-accent-border: rgba(52, 211, 153, 0.5);
+    --ui-accent-glow: rgba(52, 211, 153, 0.1);
+}
+
+[data-theme="example"] {
+    --ui-accent: #fbbf24;
+    --ui-accent-soft: rgba(251, 191, 36, 0.13);
+    --ui-accent-border: rgba(251, 191, 36, 0.5);
+    --ui-accent-glow: rgba(251, 191, 36, 0.1);
+}
+
+:focus-visible {
+    outline: 2px solid var(--ui-focus);
+    outline-offset: 2px;
+}

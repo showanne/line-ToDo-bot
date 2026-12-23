@@ -72,7 +72,7 @@
 
 - **模組入口頁**：`/dashboard` 提供 Todo、投資、佳句、名片與範例模組的獨立看板入口。
 - **各模組獨立 Dashboard**：Todo 位於 `/dashboard/todo`；Investment、Quote、Card、Example 各有獨立頁面與識別色系。
-- **共用設計系統**：模組頁共用使用者選擇、載入／錯誤／空狀態與基本版型，但維持各自內容與操作。
+- **共用設計系統**：模組頁共用使用者選擇、載入／錯誤／空狀態與基本版型；色彩與狀態 token 集中於 `static/dashboard-design-tokens.css`，各模組仍保有自己的內容與操作。
 - **多使用者切換 (User Switcher)**：各模組頁可切換要檢視的 LINE User ID。
 - **Todo 互動式 CRUD 彈窗**：可修改待辦標題、主分類、子分類、標籤、地點與完成狀態。
 - **模組資料檢視**：投資、佳句、名片與範例目前提供唯讀列表／摘要；各自 CRUD 仍走 LINE 指令或 REST API。
@@ -85,6 +85,7 @@
 ## � 模組文件
 
 - [SPEC.md](SPEC.md)：目前版本的完整系統規格、模組行為與新增模組共用基礎。
+- [DESIGN.md](DESIGN.md)：Dashboard 與 LINE Flex 的共用設計系統、token 與元件規範。
 - [modules/example/README.md](modules/example/README.md)：可複製的新模組基礎範例。
 - [modules/shared/README.md](modules/shared/README.md)：跨模組指令、Flex 樣式與 Dashboard 契約。
 - [modules/todo/README.md](modules/todo/README.md)：待辦模組說明、指令、API 與設計重點。

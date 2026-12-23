@@ -251,14 +251,34 @@ class TodoModule(BaseModule):
             flex = create_category_management_flex(grouped, is_sub=True, offset=offset, base_command=f"subcat {param}".strip())
             return None, None, flex
 
-        if t.lower() in ["tags", "標籤"]:
+        tag_command = re.fullmatch(r"(tags|標籤)(?:\s+@(\d+))?", t, re.IGNORECASE)
+        if tag_command:
+            offset = int(tag_command.group(2) or 0)
             tags = db.list_tags(user_id)
-            flex = create_simple_list_flex("🏷️ 標籤清單", tags, prefix="#", base_command="list", context_type="search")
+            flex = create_simple_list_flex(
+                "🏷️ 標籤清單",
+                tags,
+                prefix="#",
+                base_command="list",
+                context_type="search",
+                offset=offset,
+                next_command=tag_command.group(1),
+            )
             return None, None, flex
 
-        if t.lower() in ["places", "地點"]:
+        place_command = re.fullmatch(r"(places|地點)(?:\s+@(\d+))?", t, re.IGNORECASE)
+        if place_command:
+            offset = int(place_command.group(2) or 0)
             places = db.list_places(user_id)
-            flex = create_simple_list_flex("📍 地點清單", places, prefix="@", base_command="list", context_type="search")
+            flex = create_simple_list_flex(
+                "📍 地點清單",
+                places,
+                prefix="@",
+                base_command="list",
+                context_type="search",
+                offset=offset,
+                next_command=place_command.group(1),
+            )
             return None, None, flex
 
         if t.startswith("完成 "):

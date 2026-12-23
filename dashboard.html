@@ -6,21 +6,22 @@
     <title>LINE To-Do 戰術看板</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@300;400;500;600;700&family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/dashboard-design-tokens.css">
     <style>
-        :root {
-            --glitch-color: #00fff2;
-            --accent-color: #E67E22;
-            --danger-color: #ef4444;
+        body {
+            --glitch-color: var(--ui-focus);
+            --accent-color: var(--ui-accent);
+            --danger-color: var(--ui-danger);
         }
 
         body {
-            font-family: 'Noto Sans TC', sans-serif;
-            background-color: #0a0a0c;
-            color: #e2e8f0;
+            font-family: var(--ui-font-body);
+            background-color: var(--ui-canvas);
+            color: var(--ui-text);
         }
 
         .font-header {
-            font-family: 'Chakra Petch', 'Noto Sans TC', sans-serif;
+            font-family: var(--ui-font-display);
         }
 
         /* Glitch Effect */
@@ -46,14 +47,14 @@
 
         /* Sidebar Glassmorphism */
         .sidebar-bg {
-            background: rgba(15, 15, 18, 0.95);
+            background: var(--ui-sidebar-glass);
             backdrop-filter: blur(10px);
-            border-right: 1px solid rgba(255, 255, 255, 0.05);
+            border-right: 1px solid var(--ui-border);
         }
 
         /* Layering Contrast */
-        .layer-1 { background: #141417; }
-        .layer-2 { background: #1c1c21; }
+        .layer-1 { background: var(--ui-surface); }
+        .layer-2 { background: var(--ui-surface-raised); }
         
         /* Card Hover Effects */
         .card-zoom {
@@ -62,8 +63,8 @@
         .card-zoom:hover {
             transform: scale(1.02);
             filter: brightness(1.15);
-            border-color: rgba(230, 126, 34, 0.5);
-            box-shadow: 0 0 30px rgba(230, 126, 34, 0.1);
+            border-color: var(--ui-accent-border);
+            box-shadow: 0 0 30px var(--ui-accent-glow);
         }
 
         .status-dot {
@@ -94,7 +95,7 @@
             background: var(--accent-color);
             color: white;
             border-color: var(--accent-color);
-            box-shadow: 0 0 10px rgba(230, 126, 34, 0.3);
+            box-shadow: 0 0 10px var(--ui-accent-glow);
         }
 
         /* Table Styles */
@@ -103,7 +104,7 @@
             text-transform: uppercase;
             letter-spacing: 0.1em;
             font-size: 10px;
-            color: #64748b;
+            color: var(--ui-text-muted);
             border-bottom: 1px solid rgba(255, 255, 255, 0.05);
         }
         .tactical-table tr {
@@ -111,7 +112,7 @@
             border-bottom: 1px solid rgba(255, 255, 255, 0.02);
         }
         .tactical-table tr:hover {
-            background: rgba(230, 126, 34, 0.05);
+            background: var(--ui-accent-soft);
         }
         .tactical-table td {
             padding: 1rem;
@@ -122,7 +123,7 @@
         .view-btn.active {
             background: var(--accent-color);
             color: white;
-            box-shadow: 0 0 15px rgba(230, 126, 34, 0.4);
+            box-shadow: 0 0 15px var(--ui-accent-glow);
         }
 
         /* Status Tab Button */
@@ -152,6 +153,58 @@
         .status-tab.active.deleted {
             color: var(--danger-color);
         }
+
+        @media (max-width: 760px) {
+            body[data-theme="todo"] {
+                height: auto;
+                min-height: 100vh;
+                overflow: auto;
+                flex-direction: column;
+            }
+
+            body[data-theme="todo"] > aside {
+                width: 100%;
+                max-height: 34vh;
+                border-right: 0;
+                border-bottom: 1px solid var(--ui-border);
+            }
+
+            body[data-theme="todo"] > aside > div:first-child {
+                padding: 1rem 1.25rem;
+            }
+
+            body[data-theme="todo"] > main {
+                min-height: 70vh;
+                overflow: visible;
+            }
+
+            body[data-theme="todo"] > main > header {
+                height: auto;
+                padding: 1rem;
+                flex-wrap: wrap;
+                gap: 1rem;
+            }
+
+            body[data-theme="todo"] > main > header > div,
+            body[data-theme="todo"] > main > header > div > div {
+                flex-wrap: wrap;
+                gap: 0.75rem;
+            }
+
+            #filter-bar {
+                padding: 0.75rem 1rem;
+                gap: 0.75rem;
+            }
+
+            #content-container {
+                padding: 1rem;
+                overflow-x: auto;
+            }
+
+            .tactical-table td {
+                padding: 0.6rem;
+            }
+        }
     </style>
     <script>
         tailwind.config = {
@@ -166,7 +219,7 @@
                             light: '#1c1c21',
                             accent: '#E67E22',
                             neon: '#00fff2',
-                            danger: '#ef4444'
+                            danger: '#E74C3C'
                         }
                     }
                 }
@@ -174,7 +227,7 @@
         }
     </script>
 </head>
-<body class="flex h-screen overflow-hidden">
+<body data-theme="todo" class="flex h-screen overflow-hidden">
     <!-- Sidebar -->
     <aside class="w-72 sidebar-bg flex flex-col z-20">
         <div class="p-8 border-b border-white/5">
@@ -362,6 +415,11 @@
         let filters = { category: null, subcategory: null, tag: null, place: null, status: 'active' };
         let viewMode = localStorage.getItem('viewMode') || 'card';
         let currentUser = localStorage.getItem('currentUser') || 'default_user';
+        const uiColors = {
+            accent: getComputedStyle(document.body).getPropertyValue('--ui-accent').trim(),
+            danger: getComputedStyle(document.body).getPropertyValue('--ui-danger').trim(),
+            muted: getComputedStyle(document.body).getPropertyValue('--ui-text-muted').trim(),
+        };
 
         async function loadUsers() {
             try {
@@ -598,7 +656,7 @@
                     <div class="pt-4 border-t border-white/5 flex items-center justify-between">
                         ${place || '<span></span>'}
                         <div class="flex items-center gap-2">
-                            <div class="w-1.5 h-1.5 rounded-full ${isDeleted ? 'bg-cyber-danger' : (item.done ? 'bg-slate-500' : 'bg-cyber-accent')} status-dot" style="color: ${isDeleted ? '#ef4444' : (item.done ? '#64748b' : '#E67E22')}"></div>
+                            <div class="w-1.5 h-1.5 rounded-full ${isDeleted ? 'bg-cyber-danger' : (item.done ? 'bg-slate-500' : 'bg-cyber-accent')} status-dot" style="color: ${isDeleted ? uiColors.danger : (item.done ? uiColors.muted : uiColors.accent)}"></div>
                             <span class="font-header text-[10px] uppercase tracking-wider ${isDeleted ? 'text-cyber-danger' : (item.done ? 'text-slate-500' : 'text-cyber-accent')}">
                                 ${isDeleted ? 'Terminated' : (item.done ? 'Archived' : 'Active')}
                             </span>
@@ -666,7 +724,7 @@
                     <td class="text-xs text-slate-400 font-header uppercase">${item.category_name} <span class="opacity-30">/</span> ${item.sub_categories ? item.sub_categories.join(', ') : ''}</td>
                     <td><div class="flex gap-1">${item.tags ? item.tags.map(t => `<span class="text-[9px] text-cyber-neon border border-cyber-neon/20 px-1.5 py-0.5 rounded">#${t}</span>`).join('') : ''}</div></td>
                     <td class="text-xs text-slate-500 font-header">${item.place || '---'}</td>
-                    <td class="text-center"><span class="inline-block w-2 h-2 rounded-full ${isDeleted ? 'bg-cyber-danger' : (item.done ? 'bg-slate-600' : 'bg-cyber-accent')} status-dot" style="color: ${isDeleted ? '#ef4444' : (item.done ? '#64748b' : '#E67E22')}"></span></td>
+                    <td class="text-center"><span class="inline-block w-2 h-2 rounded-full ${isDeleted ? 'bg-cyber-danger' : (item.done ? 'bg-slate-600' : 'bg-cyber-accent')} status-dot" style="color: ${isDeleted ? uiColors.danger : (item.done ? uiColors.muted : uiColors.accent)}"></span></td>
                     <td class="text-center">${actionsHtml}</td>`;
                 tbody.appendChild(tr);
             });

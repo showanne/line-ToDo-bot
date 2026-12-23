@@ -1,6 +1,14 @@
 # modules/todo/flex_templates.py
 import re
 from linebot.v3.messaging.models import QuickReply, QuickReplyItem, MessageAction
+from modules.shared.flex import (
+    MODULE_COLORS,
+    create_action_row,
+    create_empty_state,
+    create_module_bubble,
+    create_module_carousel,
+    create_navigation_footer,
+)
 
 def extract_metadata(text):
     """
@@ -34,7 +42,7 @@ def create_context_navigation_footer(context_type, target_val=None):
     根據當前情境生成 2x2 四格智慧導覽列。
     """
     def btn(label, text):
-        return {"type": "button", "style": "link", "height": "sm", "action": {"type": "message", "label": label, "text": text}}
+        return {"label": label, "value": text, "style": "link", "height": "sm"}
 
     row1 = []; row2 = []
 
@@ -81,16 +89,36 @@ def create_context_navigation_footer(context_type, target_val=None):
         row1 = [btn("⬅️ 首頁", "help"), btn("🔍 探索", "help")]
         row2 = [btn("➕ 新增項目", "新增"), btn("📜 全部清單", "list")]
 
-    return {
-        "type": "box", "layout": "vertical", "margin": "md", "contents": [
-            {"type": "separator", "color": "#EEEEEE", "margin": "sm"},
-            {"type": "box", "layout": "horizontal", "contents": row1},
-            {"type": "box", "layout": "horizontal", "contents": row2}
-        ]
-    }
+    return create_navigation_footer(row1 + row2)
+
+
+def _create_out_of_range_page(title, command):
+    return create_module_bubble(
+        title,
+        [{"type": "text", "text": "這一頁沒有資料，請回到第一頁重新瀏覽。", "size": "sm", "wrap": True}],
+        footer_contents=[
+            create_action_row([{
+                "label": "回到第一頁",
+                "value": f"{command} @0",
+                "style": "primary",
+                "color": MODULE_COLORS["todo_accent"],
+            }])
+        ],
+        header_color=MODULE_COLORS["todo_accent"],
+        size="mega",
+    )
+
 
 def create_todo_flex_message(items, group_by_sub_category=False, offset=0, base_command="list", compact=False, header_title=None, context_info=None):
-    if not items: return None
+    if not items:
+        return create_empty_state(
+            "待辦清單",
+            "目前沒有可顯示的待辦事項。",
+            "新增事項",
+            "新增",
+            header_color=MODULE_COLORS["todo_accent"],
+            action_color=MODULE_COLORS["todo_accent"],
+        )
 
     groups = {}
     for i in items:
@@ -121,15 +149,13 @@ def create_todo_flex_message(items, group_by_sub_category=False, offset=0, base_
                 bubble_specs.append({"name": label, "items": chunk, "show_more": False})
 
     total_bubbles = len(bubble_specs)
-    has_next = False
+    page_size = 9
+    display_specs = bubble_specs[offset:offset + page_size]
+    has_next = total_bubbles > offset + page_size
+    next_offset = offset + page_size
 
-    if total_bubbles > offset + 10:
-        display_specs = bubble_specs[offset:offset+9]
-        has_next = True
-        next_offset = offset + 9
-    else:
-        display_specs = bubble_specs[offset:offset+10]
-        has_next = False
+    if not display_specs:
+        return _create_out_of_range_page("待辦清單", base_command)
 
     bubbles = []
     for spec in display_specs:
@@ -169,19 +195,25 @@ def create_todo_flex_message(items, group_by_sub_category=False, offset=0, base_
             details.append({"type": "text", "text": info, "size": "xxs", "color": "#999999", "wrap": True})
             item_box["contents"].append({"type": "box", "layout": "vertical", "margin": "sm", "contents": details})
 
-            btn_box = {"type": "box", "layout": "horizontal", "margin": "md", "spacing": "sm", "contents": []}
+            actions = []
             if not is_done:
-                btn_box["contents"].append({
-                    "type": "box", "layout": "vertical", "backgroundColor": "#8D6E63", "cornerRadius": "sm", "paddingAll": "4px",
-                    "action": {"type": "message", "label": "完成", "text": f"完成 {item_id}"},
-                    "contents": [{"type": "text", "text": "完成", "color": "#ffffff", "size": "xs", "align": "center"}]
+                actions.append({
+                    "label": "完成",
+                    "value": f"完成 {item_id}",
+                    "style": "primary",
+                    "color": MODULE_COLORS["todo_accent"],
+                    "height": "sm",
                 })
-            btn_box["contents"].append({
-                "type": "box", "layout": "vertical", "backgroundColor": "#EEEEEE", "cornerRadius": "sm", "paddingAll": "4px",
-                "action": {"type": "message", "label": "刪除", "text": f"刪除 {item_id}"},
-                "contents": [{"type": "text", "text": "刪除", "color": "#616161", "size": "xs", "align": "center"}]
+            actions.append({
+                "label": "刪除",
+                "value": f"刪除 {item_id}",
+                "style": "secondary",
+                "color": MODULE_COLORS["status_danger"],
+                "height": "sm",
             })
-            item_box["contents"].append(btn_box)
+            action_row = create_action_row(actions)
+            action_row["margin"] = "md"
+            item_box["contents"].append(action_row)
 
             contents.append(item_box)
             if idx < len(spec["items"]) - 1:
@@ -195,21 +227,35 @@ def create_todo_flex_message(items, group_by_sub_category=False, offset=0, base_
                 "action": {"type": "message", "label": f"查看全部 ({spec['total_count']})", "text": target_cmd}
             })
 
-        bubbles.append({
-            "type": "bubble",
-            "header": {"type": "box", "layout": "vertical", "backgroundColor": "#E67E22",
-                "contents": [{"type": "text", "text": spec["name"], "weight": "bold", "size": "xl", "color": "#ffffff", "align": "center"}]},
-            "body": {"type": "box", "layout": "vertical", "contents": contents},
-            "footer": bubble_footer
-        })
+        bubbles.append(
+            create_module_bubble(
+                spec["name"],
+                contents,
+                footer_contents=[bubble_footer],
+                header_color=MODULE_COLORS["todo_accent"],
+                size="mega",
+            )
+        )
 
     if has_next:
-        bubbles.append({"type": "bubble", "body": {"type": "box", "layout": "vertical", "justifyContent": "center", "spacing": "md", "contents": [
-            {"type": "text", "text": "還有更多內容", "weight": "bold", "size": "md", "align": "center"},
-            {"type": "button", "style": "primary", "color": "#E67E22", "margin": "xl",
-                "action": {"type": "message", "label": "下一頁", "text": f"{base_command} @{next_offset}"}}]}})
+        bubbles.append(
+            create_module_bubble(
+                "下一頁",
+                [{"type": "text", "text": "還有更多待辦事項，請前往下一頁。", "size": "sm", "wrap": True}],
+                footer_contents=[
+                    create_action_row([{
+                        "label": "下一頁",
+                        "value": f"{base_command} @{next_offset}",
+                        "style": "primary",
+                        "color": MODULE_COLORS["todo_accent"],
+                    }])
+                ],
+                header_color=MODULE_COLORS["todo_accent"],
+                size="mega",
+            )
+        )
 
-    return {"type": "carousel", "contents": bubbles} if len(bubbles) > 1 else bubbles[0]
+    return create_module_carousel(bubbles)
 
 def create_item_detail_carousel(items, context_info=None, is_new=False, is_fail=False, is_deleted=False):
     if not items and not is_fail: return None
@@ -228,37 +274,34 @@ def create_item_detail_carousel(items, context_info=None, is_new=False, is_fail=
     bubble_footer = create_context_navigation_footer(ctx_type, target_path)
 
     if is_fail:
-        bubbles.append({
-            "type": "bubble",
-            "header": {"type": "box", "layout": "vertical", "backgroundColor": "#E74C3C", "paddingAll": "12px",
-                       "contents": [{"type": "text", "text": "操作失敗", "weight": "bold", "size": "lg", "color": "#ffffff", "align": "center"}]},
-            "body": {"type": "box", "layout": "vertical", "contents": [{"type": "text", "text": "請檢查輸入格式或重試。", "align": "center", "size": "sm"}]},
-            "footer": bubble_footer
-        })
+        bubbles.append(
+            create_module_bubble(
+                "操作失敗",
+                [{"type": "text", "text": "請檢查輸入格式或重試。", "align": "center", "size": "sm", "wrap": True}],
+                footer_contents=[bubble_footer],
+                header_color=MODULE_COLORS["status_danger"],
+                size="mega",
+            )
+        )
     else:
-        display_items = items[:10]
-        has_more = len(items) > 10
+        display_items = items[:9]
+        has_more = len(items) > 9
 
         for item in display_items:
             item_id, title, _, is_done, place, _, cat_name, sub_cats, tags = item
 
             if is_deleted:
-                bg_color = "#E74C3C"
+                bg_color = MODULE_COLORS["status_danger"]
                 status_label = "🗑️ 事項已刪除"
             elif is_new:
-                bg_color = "#27AE60"
+                bg_color = MODULE_COLORS["success"]
                 status_label = f"{cat_name} / {sub_cats}" if sub_cats else cat_name
             elif is_done:
-                bg_color = "#3498DB"
+                bg_color = MODULE_COLORS["info"]
                 status_label = f"{cat_name} / {sub_cats}" if sub_cats else cat_name
             else:
-                bg_color = "#E67E22"
+                bg_color = MODULE_COLORS["warning"]
                 status_label = f"{cat_name} / {sub_cats}" if sub_cats else cat_name
-
-            header = {
-                "type": "box", "layout": "vertical", "backgroundColor": bg_color, "paddingAll": "12px",
-                "contents": [{"type": "text", "text": status_label, "weight": "bold", "size": "lg", "color": "#ffffff", "align": "center"}]
-            }
 
             body_contents = [
                 {"type": "box", "layout": "horizontal", "contents": [
@@ -278,43 +321,63 @@ def create_item_detail_carousel(items, context_info=None, is_new=False, is_fail=
             if not is_deleted:
                 btn_contents = []
                 if not is_done:
-                    btn_contents.append({
-                        "type": "button", "style": "primary", "color": "#E67E22", "height": "sm",
-                        "action": {"type": "message", "label": "✅ 標記完成", "text": f"完成 {item_id}"}
-                    })
+                    btn_contents.append(create_action_row([{
+                        "label": "✅ 標記完成",
+                        "value": f"完成 {item_id}",
+                        "style": "primary",
+                        "color": MODULE_COLORS["todo_accent"],
+                        "height": "sm",
+                    }]))
 
-                btn_contents.append({
-                    "type": "box", "layout": "horizontal", "spacing": "sm", "contents": [
-                        {"type": "button", "style": "secondary", "height": "sm", "flex": 1, "action": {"type": "message", "label": "✏️ 編輯", "text": f"編輯 {item_id}"}},
-                        {"type": "button", "style": "secondary", "height": "sm", "flex": 1, "action": {"type": "message", "label": "🗑️ 刪除", "text": f"刪除 {item_id}"}}
-                    ]
-                })
+                btn_contents.append(create_action_row([
+                    {
+                        "label": "✏️ 編輯",
+                        "value": f"編輯 {item_id}",
+                        "style": "secondary",
+                        "height": "sm",
+                    },
+                    {
+                        "label": "🗑️ 刪除",
+                        "value": f"刪除 {item_id}",
+                        "style": "secondary",
+                        "color": MODULE_COLORS["status_danger"],
+                        "height": "sm",
+                    },
+                ]))
                 body_contents.append({"type": "box", "layout": "vertical", "margin": "xl", "spacing": "sm", "contents": btn_contents})
             else:
-                body_contents.append({"type": "box", "layout": "vertical", "margin": "xl", "contents": [
-                    {"type": "button", "style": "primary", "color": "#27AE60", "height": "sm", "action": {"type": "message", "label": "復原事項", "text": f"復原 {item_id}"}}
-                ]})
+                body_contents.append(create_action_row([{
+                    "label": "復原事項",
+                    "value": f"復原 {item_id}",
+                    "style": "primary",
+                    "color": MODULE_COLORS["success"],
+                    "height": "sm",
+                }]))
 
-            bubbles.append({
-                "type": "bubble",
-                "header": header,
-                "body": {"type": "box", "layout": "vertical", "contents": body_contents},
-                "footer": bubble_footer
-            })
+            bubbles.append(
+                create_module_bubble(
+                    status_label,
+                    body_contents,
+                    footer_contents=[bubble_footer],
+                    header_color=bg_color,
+                    size="mega",
+                )
+            )
 
         if has_more:
-            bubbles.append({
-                "type": "bubble",
-                "body": {
-                    "type": "box", "layout": "vertical", "spacing": "md", "justifyContent": "center",
-                    "contents": [
-                        {"type": "text", "text": f"還有其餘 {len(items) - 10} 筆", "weight": "bold", "size": "md", "align": "center"},
-                        {"type": "text", "text": "已同步處理成功", "size": "xs", "color": "#aaaaaa", "align": "center"}
-                    ]
-                },
-                "footer": bubble_footer
-            })
-    return {"type": "carousel", "contents": bubbles} if len(bubbles) > 1 else bubbles[0]
+            bubbles.append(
+                create_module_bubble(
+                    "還有更多事項",
+                    [
+                        {"type": "text", "text": f"其餘 {len(items) - 9} 筆未逐張顯示。", "weight": "bold", "size": "md", "align": "center", "wrap": True},
+                        {"type": "text", "text": "操作結果已同步完成。", "size": "xs", "color": MODULE_COLORS["muted"], "align": "center", "wrap": True},
+                    ],
+                    footer_contents=[bubble_footer],
+                    header_color=MODULE_COLORS["todo_accent"],
+                    size="mega",
+                )
+            )
+    return create_module_carousel(bubbles)
 
 def create_category_management_flex(grouped_data, is_sub=False, offset=0, base_command="categories"):
     bubble_specs = []
@@ -331,9 +394,25 @@ def create_category_management_flex(grouped_data, is_sub=False, offset=0, base_c
             label = f"主分類管理 ({idx+1}/{len(chunks)})" if len(chunks) > 1 else "主分類管理"
             bubble_specs.append({"type": "main", "header": label, "items": chunk})
 
-    total_bubbles = len(bubble_specs); has_next = False; next_offset = offset + 10
-    display_specs = bubble_specs[offset:offset+10]
-    if total_bubbles > offset + 10: has_next = True
+    page_size = 9
+    total_bubbles = len(bubble_specs)
+    display_specs = bubble_specs[offset:offset + page_size]
+    has_next = total_bubbles > offset + page_size
+    next_offset = offset + page_size
+
+    if not bubble_specs:
+        title = "子分類管理" if is_sub else "主分類管理"
+        message = "目前沒有可顯示的分類資料。"
+        return create_empty_state(
+            title,
+            message,
+            "新增分類",
+            "新增",
+            header_color=MODULE_COLORS["todo_accent"],
+            action_color=MODULE_COLORS["todo_accent"],
+        )
+    if not display_specs:
+        return _create_out_of_range_page("分類管理", base_command)
 
     bubbles = []
     for spec in display_specs:
@@ -345,7 +424,7 @@ def create_category_management_flex(grouped_data, is_sub=False, offset=0, base_c
                 row = {"type": "box", "layout": "horizontal", "spacing": "sm", "alignItems": "center", "contents": [
                     {"type": "text", "text": display_name, "weight": "bold", "size": "sm", "color": "#424242", "flex": 4, "action": {"type": "message", "label": sub, "text": f"list {path}"}},
                     {"type": "box", "layout": "vertical", "backgroundColor": "#BDBDBD", "cornerRadius": "sm", "paddingAll": "4px", "flex": 2, "action": {"type": "message", "label": "改名", "text": f"rename_sub {path} -> "}, "contents": [{"type": "text", "text": "改名", "color": "#ffffff", "size": "xxs", "align": "center"}]},
-                    {"type": "box", "layout": "vertical", "backgroundColor": "#E67E22", "cornerRadius": "sm", "paddingAll": "4px", "flex": 2, "action": {"type": "message", "label": "新增", "text": f"新增 {path}"}, "contents": [{"type": "text", "text": "新增", "color": "#ffffff", "size": "xxs", "align": "center"}]}
+                    {"type": "box", "layout": "vertical", "backgroundColor": MODULE_COLORS["todo_accent"], "cornerRadius": "sm", "paddingAll": "4px", "flex": 2, "action": {"type": "message", "label": "新增", "text": f"新增 {path}"}, "contents": [{"type": "text", "text": "新增", "color": "#ffffff", "size": "xxs", "align": "center"}]}
                 ]}
                 contents.append(row)
                 if idx < len(spec["items"]) - 1: contents.append({"type": "separator", "margin": "sm", "color": "#F5F5F5"})
@@ -356,38 +435,78 @@ def create_category_management_flex(grouped_data, is_sub=False, offset=0, base_c
                 row = {"type": "box", "layout": "vertical", "spacing": "xs", "contents": [
                     {"type": "box", "layout": "horizontal", "contents": [
                         {"type": "text", "text": display_name, "weight": "bold", "size": "md", "color": "#5D4037", "flex": 1, "action": {"type": "message", "label": m, "text": f"list {m}"}},
-                        {"type": "text", "text": "子類 >", "size": "xs", "color": "#E67E22", "align": "end", "gravity": "center", "action": {"type": "message", "label": "子類", "text": f"subcat {m}"}}
+                        {"type": "text", "text": "子類 >", "size": "xs", "color": MODULE_COLORS["todo_accent"], "align": "end", "gravity": "center", "action": {"type": "message", "label": "子類", "text": f"subcat {m}"}}
                     ]},
                     {"type": "box", "layout": "horizontal", "spacing": "sm", "contents": [
                         {"type": "box", "layout": "vertical", "backgroundColor": "#EEEEEE", "cornerRadius": "sm", "paddingAll": "4px", "flex": 1, "action": {"type": "message", "label": "更名", "text": f"rename_cat {m} -> "}, "contents": [{"type": "text", "text": "更名", "color": "#616161", "size": "xxs", "align": "center"}]},
-                        {"type": "box", "layout": "vertical", "backgroundColor": "#E67E22", "cornerRadius": "sm", "paddingAll": "4px", "flex": 1, "action": {"type": "message", "label": "新增", "text": f"新增 {m}"}, "contents": [{"type": "text", "text": "新增", "color": "#ffffff", "size": "xxs", "align": "center"}]}
+                        {"type": "box", "layout": "vertical", "backgroundColor": MODULE_COLORS["todo_accent"], "cornerRadius": "sm", "paddingAll": "4px", "flex": 1, "action": {"type": "message", "label": "新增", "text": f"新增 {m}"}, "contents": [{"type": "text", "text": "新增", "color": "#ffffff", "size": "xxs", "align": "center"}]}
                     ]}
                 ]}
                 contents.append(row)
                 if idx < len(spec["items"]) - 1: contents.append({"type": "separator", "margin": "md", "color": "#EEEEEE"})
 
-        bubbles.append({
-            "type": "bubble",
-            "header": {"type": "box", "layout": "vertical", "backgroundColor": "#F5F5F5", "contents": [
-                {"type": "text", "text": f" {spec['header']}", "weight": "bold", "size": "lg", "color": "#424242", "align": "center"}
-            ]},
-            "body": {"type": "box", "layout": "vertical", "spacing": "md", "contents": contents},
-            "footer": bubble_footer
-        })
+        bubbles.append(
+            create_module_bubble(
+                spec["header"],
+                contents,
+                footer_contents=[bubble_footer],
+                header_color="#F5F5F5",
+                header_text_color=MODULE_COLORS["text"],
+                size="mega",
+            )
+        )
 
     if has_next:
-        bubbles.append({"type": "bubble", "body": {"type": "box", "layout": "vertical", "justifyContent": "center", "spacing": "md", "contents": [
-            {"type": "text", "text": "還有更多內容", "weight": "bold", "size": "md", "align": "center"},
-            {"type": "button", "style": "primary", "color": "#E67E22", "margin": "xl",
-                "action": {"type": "message", "label": "下一頁", "text": f"{base_command} @{next_offset}"}}]}})
+        bubbles.append(
+            create_module_bubble(
+                "下一頁",
+                [{"type": "text", "text": "還有更多分類，請前往下一頁。", "size": "sm", "wrap": True}],
+                footer_contents=[
+                    create_action_row([{
+                        "label": "下一頁",
+                        "value": f"{base_command} @{next_offset}",
+                        "style": "primary",
+                        "color": MODULE_COLORS["todo_accent"],
+                    }])
+                ],
+                header_color=MODULE_COLORS["todo_accent"],
+                size="mega",
+            )
+        )
 
-    return {"type": "carousel", "contents": bubbles} if len(bubbles) > 1 else bubbles[0]
+    return create_module_carousel(bubbles)
 
-def create_simple_list_flex(title, items, prefix="", base_command="list", context_type="main"):
-    if not items: return None
-    chunks = [items[x:x+20] for x in range(0, len(items), 20)]; bubbles = []
+def create_simple_list_flex(
+    title,
+    items,
+    prefix="",
+    base_command="list",
+    context_type="main",
+    offset=0,
+    next_command=None,
+):
+    if not items:
+        return create_empty_state(
+            title,
+            "目前沒有資料，新增待辦後會顯示在這裡。",
+            "新增事項",
+            "新增",
+            header_color=MODULE_COLORS["todo_accent"],
+            action_color=MODULE_COLORS["todo_accent"],
+        )
+
+    chunks = [items[index:index + 20] for index in range(0, len(items), 20)]
+    page_size = 9
+    display_chunks = chunks[offset:offset + page_size]
+    has_next = len(chunks) > offset + page_size
+    next_offset = offset + page_size
+    bubbles = []
     bubble_footer = create_context_navigation_footer("search", "#" if prefix == "#" else "@")
-    for idx, chunk in enumerate(chunks):
+
+    if not display_chunks:
+        return _create_out_of_range_page(title, next_command or base_command)
+
+    for idx, chunk in enumerate(display_chunks, start=offset):
         rows = []
         for i in range(0, len(chunk), 2):
             pair = chunk[i:i+2]; row_contents = []
@@ -398,13 +517,37 @@ def create_simple_list_flex(title, items, prefix="", base_command="list", contex
             if len(pair) == 1:
                 row_contents.append({"type": "box", "layout": "vertical", "flex": 1, "contents": []})
             rows.append({"type": "box", "layout": "horizontal", "spacing": "sm", "margin": "sm", "contents": row_contents})
-        bubbles.append({
-            "type": "bubble",
-            "header": {"type": "box", "layout": "vertical", "backgroundColor": "#F5F5F5", "contents": [{"type": "text", "text": f"{title} ({idx+1}/{len(chunks)})", "weight": "bold", "size": "lg", "color": "#424242", "align": "center"}]},
-            "body": {"type": "box", "layout": "vertical", "spacing": "none", "contents": rows},
-            "footer": bubble_footer
-        })
-    return {"type": "carousel", "contents": bubbles} if len(bubbles) > 1 else bubbles[0]
+        bubbles.append(
+            create_module_bubble(
+                f"{title} ({idx + 1}/{len(chunks)})",
+                rows,
+                footer_contents=[bubble_footer],
+                header_color="#F5F5F5",
+                header_text_color=MODULE_COLORS["text"],
+                body_spacing="none",
+                size="mega",
+            )
+        )
+
+    if has_next:
+        bubbles.append(
+            create_module_bubble(
+                "下一頁",
+                [{"type": "text", "text": f"{title}還有更多內容，請前往下一頁。", "size": "sm", "wrap": True}],
+                footer_contents=[
+                    create_action_row([{
+                        "label": "下一頁",
+                        "value": f"{next_command or base_command} @{next_offset}",
+                        "style": "primary",
+                        "color": MODULE_COLORS["todo_accent"],
+                    }])
+                ],
+                header_color=MODULE_COLORS["todo_accent"],
+                size="mega",
+            )
+        )
+
+    return create_module_carousel(bubbles)
 
 def create_help_flex_message():
     def make_bubble(title, color, items):
@@ -427,17 +570,16 @@ def create_help_flex_message():
             contents.append({"type": "separator", "margin": "md", "color": "#F0F0F0"})
         if contents: contents.pop()
 
-        return {
-            "type": "bubble",
-            "header": {"type": "box", "layout": "vertical", "backgroundColor": color, "contents": [
-                {"type": "text", "text": title, "weight": "bold", "color": "#ffffff", "size": "md"}
-            ]},
-            "body": {"type": "box", "layout": "vertical", "contents": contents},
-            "footer": create_context_navigation_footer("help")
-        }
+        return create_module_bubble(
+            title,
+            contents,
+            footer_contents=[create_context_navigation_footer("help")],
+            header_color=color,
+            size="mega",
+        )
 
     bubbles = [
-        make_bubble("📝 基本操作", "#E67E22", [
+        make_bubble("📝 基本操作", MODULE_COLORS["todo_accent"], [
             ("➕", "新增", "逐步引導新增待辦事項", "新增 "),
             ("✅", "完成 <ID>", "標記事項為已完成 (多筆用逗號)", "完成 "),
             ("🗑️", "刪除 <ID>", "移除待辦事項 (多筆用逗號)", "刪除 "),
@@ -451,14 +593,14 @@ def create_help_flex_message():
             ("📍", "places", "依地點瀏覽所有事項", "places"),
             ("📜", "list", "列出所有未完成事項", "list")
         ]),
-        make_bubble("⚡ 快捷語法", "#1DB446", [
+        make_bubble("⚡ 快捷語法", MODULE_COLORS["success"], [
             ("⌨️", "主+子+內容", "新增事項可包含 #標籤 與 @地點", "追劇清單 + 言情 + 事項 #標籤 @地點"),
             ("🚀", "主+子+A,B,C", "批次新增多個事項", "追劇清單 + 言情 + 事項 #標籤 @地點"),
             ("🏷️", "#標籤名", "快速搜尋特定標籤", "#待播"),
             ("📍", "@地點名", "快速搜尋特定地點", "@地點"),
             ("💡", "list 主分類/子分類", "直接進入特定路徑清單", "list 主分類/子分類")
         ]),
-        make_bubble("🤖 助理模組切換", "#2980B9", [
+        make_bubble("🤖 助理模組切換", MODULE_COLORS["header_alt"], [
             ("📝", "@待辦", "切換至待辦事項管理模式", "@待辦"),
             ("📈", "@投資", "切換至投資狀態記錄模式", "@投資"),
             ("💬", "@佳句", "切換至佳句記錄模式", "@佳句"),
@@ -466,5 +608,5 @@ def create_help_flex_message():
             ("📊", "dashboard", "查看個人視覺化看板", "dashboard")
         ])
     ]
-    return {"type": "carousel", "contents": bubbles}
+    return create_module_carousel(bubbles)
 

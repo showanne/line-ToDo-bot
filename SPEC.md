@@ -436,16 +436,18 @@ awaiting_symbol -> awaiting_qty_price -> clear state
 
 #### LINE 清單與卡片
 
-所有模組清單卡片應採一致的結構：
+所有 Flex 卡片應共用 Header、Body、Footer 結構，但欄位與互動由模組擁有：
 
-1. 頁首：模組識別標題，統一字級、對齊與內距。
-2. 內容：優先呈現最重要欄位；次要欄位使用較弱的視覺層級。
-3. 操作區：一致排列主要／次要操作，破壞性操作應清楚標示。
-4. 導覽區：使用共同分隔線、欄位排列與指令樣式。
-5. 空狀態：說明沒有資料的原因，並提供新增等下一步操作。
-6. 長清單：應設計分頁或分批呈現，不可靜默截斷資料。
+- Header：置中、可換行、`lg` 標題與 12px 內距；透過 `create_module_bubble` 建立外框。
+- Body：重要資料優先、次要欄位降階；長文字可換行，狀態不可只用顏色表示。
+- Footer：主要操作在前，導覽在後；每列最多 2 個操作按鈕，導覽最多 2 欄。
+- Empty state：說明目前無資料並提供適當下一步；錯誤需明確呈現。
+- Carousel：使用 `create_module_carousel` 統一單卡與多卡回應。
+- 主題色只作模組識別；狀態色有固定語意，Todo 範例為待處理橘色 `#E67E22`、成功／復原綠色 `#27AE60`、完成藍色 `#3498DB`、刪除／失敗紅色 `#E74C3C`。
 
-視覺基礎色彩與元件位於 `modules/shared/flex.py`。模組可以自訂資料內容與主題色，但應沿用共用元件的結構。
+長清單預設採「3-9-1」：一般清單每卡最多 3 筆，每次最多 9 張內容卡，額外以 1 張下一頁卡導覽，游標每次增加 9，不可靜默截斷。Todo 標籤／地點等緊湊索引可每卡呈現最多 20 個短項目，但仍受 9 張內容卡加 1 張導覽卡的總頁面規則限制。單筆操作結果最多顯示 9 張明細卡，第 10 張作為未展開筆數摘要。若專用視圖採不同密度，需在模組文件說明原因與分頁方式。
+
+共用 Flex token 與元件位於 `modules/shared/flex.py`；模組可自訂內容與識別色，不可改變共用結構與狀態色意義。
 
 #### Web Dashboard
 
@@ -457,10 +459,12 @@ Dashboard 採「平台入口、模組獨立頁、共用設計系統」：
 - 各頁有獨立內容與主題色；共用使用者選擇、載入／錯誤／空資料呈現及視覺樣式。
 - 使用者清單由 `/api/platform/users` 彙整各模組資料來源。
 - 模組只經由自己的 Blueprint 提供資料，不直接呼叫其他模組的資料模型。
+- 共用色彩、狀態、字體、間距與圓角 token 位於 `static/dashboard-design-tokens.css`；以 `data-theme` 選擇模組主色，狀態色不隨模組主色改變。
+- 模組頁須提供返回入口、清楚的標題與使用者選擇；API 值以純文字安全呈現，並保留鍵盤焦點與響應式排版。
 - 列表 API 使用 `status` 與 `items`；支援分頁時使用 `page`、`page_size`、`total`。
 - Todo 提供互動式管理；目前其他模組頁面提供唯讀摘要與資料檢視，寫入仍使用 LINE 指令或 REST API。
 
-Dashboard 共用契約詳見 [modules/shared/README.md](D:/Git-Repo-Project/line-ToDo-bot/modules/shared/README.md)。
+視覺 token、Dashboard 與 Flex 元件設計規範詳見 [DESIGN.md](DESIGN.md)；模組共用體驗契約詳見 [modules/shared/README.md](modules/shared/README.md)。
 
 ### 9.2 目錄結構
 

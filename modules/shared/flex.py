@@ -7,10 +7,20 @@ MODULE_COLORS = {
     "text": "#1F2937",
     "muted": "#64748B",
     "separator": "#E5E7EB",
+    "todo_accent": "#E67E22",
+    "success": "#27AE60",
+    "warning": "#E67E22",
+    "info": "#3498DB",
+    "status_danger": "#E74C3C",
 }
 
 
-def create_module_header(title: str, background_color: str = MODULE_COLORS["header"]):
+def create_module_header(
+    title: str,
+    background_color: str = MODULE_COLORS["header"],
+    text_color: str = "#FFFFFF",
+    text_size: str = "lg",
+):
     return {
         "type": "box",
         "layout": "vertical",
@@ -21,8 +31,8 @@ def create_module_header(title: str, background_color: str = MODULE_COLORS["head
                 "type": "text",
                 "text": title,
                 "weight": "bold",
-                "size": "lg",
-                "color": "#FFFFFF",
+                "size": text_size,
+                "color": text_color,
                 "align": "center",
                 "wrap": True,
             }
@@ -36,6 +46,7 @@ def create_action_button(
     action_type: str = "message",
     style: str = "secondary",
     color: str = None,
+    height: str = None,
 ):
     if action_type == "postback":
         action = {"type": "postback", "label": label, "data": value}
@@ -47,6 +58,8 @@ def create_action_button(
     button = {"type": "button", "action": action, "style": style}
     if color:
         button["color"] = color
+    if height:
+        button["height"] = height
     return button
 
 
@@ -62,6 +75,7 @@ def create_action_row(actions):
                 action_type=action.get("type", "message"),
                 style=action.get("style", "secondary"),
                 color=action.get("color"),
+                height=action.get("height"),
             )
             for action in actions
         ],
@@ -88,15 +102,23 @@ def create_module_bubble(
     footer_contents=None,
     header_color: str = MODULE_COLORS["header"],
     size: str = "kilo",
+    header_text_color: str = "#FFFFFF",
+    header_text_size: str = "lg",
+    body_spacing: str = "md",
 ):
     bubble = {
         "type": "bubble",
         "size": size,
-        "header": create_module_header(title, header_color),
+        "header": create_module_header(
+            title,
+            background_color=header_color,
+            text_color=header_text_color,
+            text_size=header_text_size,
+        ),
         "body": {
             "type": "box",
             "layout": "vertical",
-            "spacing": "md",
+            "spacing": body_spacing,
             "contents": body_contents,
         },
     }
@@ -118,7 +140,14 @@ def create_module_carousel(bubbles):
     return {"type": "carousel", "contents": bubbles}
 
 
-def create_empty_state(title: str, message: str, action_label: str, action_text: str):
+def create_empty_state(
+    title: str,
+    message: str,
+    action_label: str,
+    action_text: str,
+    header_color: str = MODULE_COLORS["header"],
+    action_color: str = MODULE_COLORS["primary"],
+):
     return create_module_bubble(
         title,
         [
@@ -132,7 +161,13 @@ def create_empty_state(title: str, message: str, action_label: str, action_text:
         ],
         footer_contents=[
             create_action_row(
-                [{"label": action_label, "value": action_text, "style": "primary", "color": MODULE_COLORS["primary"]}]
+                [{
+                    "label": action_label,
+                    "value": action_text,
+                    "style": "primary",
+                    "color": action_color,
+                }]
             )
         ],
+        header_color=header_color,
     )

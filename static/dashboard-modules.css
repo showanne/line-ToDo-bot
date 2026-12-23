@@ -1,14 +1,7 @@
 :root {
-    color-scheme: dark;
-    font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
-    background: #0b0d12;
-    color: #e8edf5;
-    --accent: #e67e22;
-    --accent-soft: rgba(230, 126, 34, 0.13);
-    --surface: #141821;
-    --surface-raised: #1a202b;
-    --muted: #9aa5b5;
-    --border: rgba(255, 255, 255, 0.09);
+    font-family: var(--ui-font-body);
+    background: var(--ui-canvas);
+    color: var(--ui-text);
 }
 
 * { box-sizing: border-box; }
@@ -18,14 +11,17 @@ body {
     margin: 0;
     background:
         radial-gradient(ellipse at 10% 0%, var(--accent-soft), transparent 38rem),
-        #0b0d12;
+        var(--ui-canvas);
 }
 
-body[data-theme="todo"] { --accent: #e67e22; --accent-soft: rgba(230, 126, 34, 0.13); }
-body[data-theme="investment"] { --accent: #38bdf8; --accent-soft: rgba(56, 189, 248, 0.13); }
-body[data-theme="quote"] { --accent: #c084fc; --accent-soft: rgba(192, 132, 252, 0.13); }
-body[data-theme="card"] { --accent: #34d399; --accent-soft: rgba(52, 211, 153, 0.13); }
-body[data-theme="example"] { --accent: #fbbf24; --accent-soft: rgba(251, 191, 36, 0.13); }
+body {
+    --accent: var(--ui-accent);
+    --accent-soft: var(--ui-accent-soft);
+    --surface: var(--ui-surface);
+    --surface-raised: var(--ui-surface-raised);
+    --muted: var(--ui-text-muted);
+    --border: var(--ui-border);
+}
 
 a { color: inherit; }
 
@@ -55,7 +51,7 @@ h1 { margin-bottom: 8px; font-size: clamp(32px, 5vw, 48px); letter-spacing: -0.0
 }
 
 .module-card {
-    --card-accent: #e67e22;
+    --card-accent: var(--ui-accent);
     display: flex;
     min-height: 220px;
     flex-direction: column;
@@ -67,10 +63,6 @@ h1 { margin-bottom: 8px; font-size: clamp(32px, 5vw, 48px); letter-spacing: -0.0
     text-decoration: none;
     transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
 }
-.module-card[data-accent="investment"] { --card-accent: #38bdf8; }
-.module-card[data-accent="quote"] { --card-accent: #c084fc; }
-.module-card[data-accent="card"] { --card-accent: #34d399; }
-.module-card[data-accent="example"] { --card-accent: #fbbf24; }
 .module-card:hover, .module-card:focus-visible {
     transform: translateY(-3px);
     border-color: var(--card-accent);
@@ -83,7 +75,7 @@ h1 { margin-bottom: 8px; font-size: clamp(32px, 5vw, 48px); letter-spacing: -0.0
     place-items: center;
     margin-bottom: 22px;
     border-radius: 12px;
-    background: color-mix(in srgb, var(--card-accent) 15%, transparent);
+    background: var(--ui-accent-soft);
     color: var(--card-accent);
     font-weight: 800;
 }
@@ -112,7 +104,7 @@ h1 { margin-bottom: 8px; font-size: clamp(32px, 5vw, 48px); letter-spacing: -0.0
     padding: 8px 12px;
     border: 1px solid var(--border);
     border-radius: 8px;
-    background: var(--surface);
+    background: var(--ui-surface);
     color: inherit;
     font: inherit;
     font-size: 13px;
