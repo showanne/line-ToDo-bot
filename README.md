@@ -81,6 +81,7 @@
 
 ## � 模組文件
 
+- [SPEC.md](SPEC.md)：目前版本的完整系統規格、模組行為與新增模組共用基礎。
 - [modules/example/README.md](modules/example/README.md)：可複製的新模組基礎範例。
 - [modules/todo/README.md](modules/todo/README.md)：待辦模組說明、指令、API 與設計重點。
 - [modules/investment/README.md](modules/investment/README.md)：投資庫存狀態記錄模組說明、指令、API 與資料模型。
