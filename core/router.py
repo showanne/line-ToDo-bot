@@ -3,11 +3,17 @@ import os
 from linebot.v3.messaging.models import (
     ReplyMessageRequest,
     TextMessage as V3TextMessage,
+    FlexMessage,
+    FlexContainer,
     QuickReply,
     QuickReplyItem,
     MessageAction
 )
 from core import database as core_db
+from modules.shared.flex_gallery import (
+    FLEX_GALLERY_NOOP_COMMAND,
+    build_flex_gallery,
+)
 from modules.todo.handlers import TodoModule
 from modules.investment.handlers import InvestmentModule
 from modules.quote.handlers import QuoteModule
@@ -57,6 +63,40 @@ class MessageRouter:
 
     def dispatch_message(self, messaging_api, event, user_id: str, text: str, reply_token: str):
         text_strip = text.strip()
+
+        if text_strip.lower() in ["卡片展示", "展示卡片", "flex demo", "flex gallery"]:
+            messages = [
+                V3TextMessage(
+                    text="以下為各模組的 Flex 卡片展示；卡片內容使用假資料，按鈕不會修改任何資料。"
+                )
+            ]
+            for alt_text, flex_content in build_flex_gallery():
+                messages.append(
+                    FlexMessage(
+                        altText=alt_text,
+                        contents=FlexContainer.from_dict(flex_content),
+                    )
+                )
+            messaging_api.reply_message(
+                ReplyMessageRequest(
+                    replyToken=reply_token,
+                    messages=messages,
+                )
+            )
+            return
+
+        if text_strip == FLEX_GALLERY_NOOP_COMMAND:
+            messaging_api.reply_message(
+                ReplyMessageRequest(
+                    replyToken=reply_token,
+                    messages=[
+                        V3TextMessage(
+                            text="這是展示卡片的示意操作，未執行任何資料變更。"
+                        )
+                    ],
+                )
+            )
+            return
 
         # 1. 檢查是否為「切換模組」的門禁指令
         if text_strip in self.mode_switches:

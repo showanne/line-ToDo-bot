@@ -178,12 +178,13 @@ Postback事件使用 `event.postback.data`。
 
 ### 6.1 文字指令分派順序
 
-1. 模組切換指令。
-2. 全域 Dashboard 指令。
-3. 模組選單指令。
-4. 讀取使用者 `active_mode`。
-5. 取得對應 Module。
-6. 找不到 Module 時回退至 Todo；若 Todo 不存在則回覆系統錯誤。
+1. 全域 Flex 卡片展示指令與展示按鈕安全回覆。
+2. 模組切換指令。
+3. 全域 Dashboard 指令。
+4. 模組選單指令。
+5. 讀取使用者 `active_mode`。
+6. 取得對應 Module。
+7. 找不到 Module 時回退至 Todo；若 Todo 不存在則回覆系統錯誤。
 
 ### 6.2 模組切換指令
 
@@ -202,6 +203,7 @@ Postback事件使用 `event.postback.data`。
 
 | 指令 | 行為 |
 |---|---|
+| `卡片展示`、`展示卡片`、`flex demo`、`flex gallery` | 以假資料展示各模組 Flex 卡片；示意按鈕不會修改資料 |
 | `dashboard`、`看板`、`視覺看板`、`儀表板` | 回傳 DASHBOARD_URL |
 | `模組`、`切換模組`、`模組切換`、`mode` | 顯示模式選擇 Quick Reply |
 
