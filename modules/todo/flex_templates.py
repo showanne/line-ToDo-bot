@@ -3,6 +3,7 @@ import re
 from linebot.v3.messaging.models import QuickReply, QuickReplyItem, MessageAction
 from modules.shared.flex import (
     MODULE_COLORS,
+    create_action_button,
     create_action_row,
     create_empty_state,
     create_module_bubble,
@@ -222,10 +223,15 @@ def create_todo_flex_message(items, group_by_sub_category=False, offset=0, base_
         if compact and spec.get("show_more"):
             target_cmd = f"list {spec['name']}" if not group_by_sub_category else f"list {header_title}/{spec['name']}"
             contents.append({"type": "separator", "margin": "xl", "color": "#F5F5F5"})
-            contents.append({
-                "type": "button", "style": "link", "height": "sm", "color": "#8D6E63",
-                "action": {"type": "message", "label": f"查看全部 ({spec['total_count']})", "text": target_cmd}
-            })
+            contents.append(
+                create_action_button(
+                    label=f"查看全部 ({spec['total_count']})",
+                    value=target_cmd,
+                    style="link",
+                    color="#8D6E63",
+                    height="sm",
+                )
+            )
 
         bubbles.append(
             create_module_bubble(

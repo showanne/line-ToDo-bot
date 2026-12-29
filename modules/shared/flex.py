@@ -14,6 +14,17 @@ MODULE_COLORS = {
     "status_danger": "#E74C3C",
 }
 
+FLEX_LAYOUT = {
+    "header_padding": "12px",
+    "body_spacing": "md",
+    "footer_spacing": "sm",
+    "action_row_spacing": "sm",
+    "navigation_margin": "md",
+    "navigation_separator_margin": "sm",
+    "action_button_height": "md",
+    "navigation_button_height": "sm",
+}
+
 
 def create_module_header(
     title: str,
@@ -25,7 +36,7 @@ def create_module_header(
         "type": "box",
         "layout": "vertical",
         "backgroundColor": background_color,
-        "paddingAll": "12px",
+        "paddingAll": FLEX_LAYOUT["header_padding"],
         "contents": [
             {
                 "type": "text",
@@ -46,7 +57,7 @@ def create_action_button(
     action_type: str = "message",
     style: str = "secondary",
     color: str = None,
-    height: str = None,
+    height: str = FLEX_LAYOUT["action_button_height"],
 ):
     if action_type == "postback":
         action = {"type": "postback", "label": label, "data": value}
@@ -63,11 +74,11 @@ def create_action_button(
     return button
 
 
-def create_action_row(actions):
+def create_action_row(actions, button_height=None):
     return {
         "type": "box",
         "layout": "horizontal",
-        "spacing": "sm",
+        "spacing": FLEX_LAYOUT["action_row_spacing"],
         "contents": [
             create_action_button(
                 label=action["label"],
@@ -75,7 +86,11 @@ def create_action_row(actions):
                 action_type=action.get("type", "message"),
                 style=action.get("style", "secondary"),
                 color=action.get("color"),
-                height=action.get("height"),
+                height=(
+                    action.get("height")
+                    or button_height
+                    or FLEX_LAYOUT["action_button_height"]
+                ),
             )
             for action in actions
         ],
@@ -90,9 +105,21 @@ def create_navigation_footer(actions, columns: int = 2):
     return {
         "type": "box",
         "layout": "vertical",
-        "margin": "md",
-        "contents": [{"type": "separator", "color": MODULE_COLORS["separator"], "margin": "sm"}]
-        + [create_action_row(row) for row in rows],
+        "margin": FLEX_LAYOUT["navigation_margin"],
+        "contents": [
+            {
+                "type": "separator",
+                "color": MODULE_COLORS["separator"],
+                "margin": FLEX_LAYOUT["navigation_separator_margin"],
+            }
+        ]
+        + [
+            create_action_row(
+                row,
+                button_height=FLEX_LAYOUT["navigation_button_height"],
+            )
+            for row in rows
+        ],
     }
 
 
@@ -104,7 +131,7 @@ def create_module_bubble(
     size: str = "kilo",
     header_text_color: str = "#FFFFFF",
     header_text_size: str = "lg",
-    body_spacing: str = "md",
+    body_spacing: str = None,
 ):
     bubble = {
         "type": "bubble",
@@ -118,7 +145,7 @@ def create_module_bubble(
         "body": {
             "type": "box",
             "layout": "vertical",
-            "spacing": body_spacing,
+            "spacing": body_spacing or FLEX_LAYOUT["body_spacing"],
             "contents": body_contents,
         },
     }
@@ -126,7 +153,7 @@ def create_module_bubble(
         bubble["footer"] = {
             "type": "box",
             "layout": "vertical",
-            "spacing": "sm",
+            "spacing": FLEX_LAYOUT["footer_spacing"],
             "contents": footer_contents,
         }
     return bubble

@@ -1,6 +1,8 @@
 # modules/investment/flex_templates.py
 from linebot.v3.messaging.models import QuickReply, QuickReplyItem, MessageAction
 from modules.shared.flex import (
+    MODULE_COLORS,
+    create_action_row,
     create_module_bubble,
     create_module_carousel,
     create_navigation_footer,
@@ -129,6 +131,21 @@ def create_investment_list_flex(assets):
             profit_color = "#E74C3C" if a["profit"] >= 0 else "#27AE60"
             profit_sign = "+" if a["profit"] >= 0 else ""
 
+            action_row = create_action_row([
+                {
+                    "label": "更新現價",
+                    "value": f"更新 {a['symbol']} ",
+                    "style": "primary",
+                    "color": MODULE_COLORS["info"],
+                },
+                {
+                    "label": "刪除",
+                    "value": f"刪除投資 {a['id']}",
+                    "style": "secondary",
+                    "color": MODULE_COLORS["secondary"],
+                },
+            ])
+            action_row["margin"] = "xs"
             row = {"type": "box", "layout": "vertical", "spacing": "xs", "margin": "sm", "contents": [
                 {"type": "box", "layout": "horizontal", "contents": [
                     {"type": "text", "text": f"{a['symbol']} {a['name']}", "weight": "bold", "size": "sm", "color": "#2c3e50", "flex": 3},
@@ -138,14 +155,7 @@ def create_investment_list_flex(assets):
                     {"type": "text", "text": f"數量: {a['quantity']} | 均價: {a['cost_price']:,.1f}", "size": "xxs", "color": "#888888", "flex": 3},
                     {"type": "text", "text": f"現價: {a['current_price']:,.1f}", "size": "xxs", "color": "#555555", "align": "end", "flex": 2}
                 ]},
-                {"type": "box", "layout": "horizontal", "margin": "xs", "spacing": "sm", "contents": [
-                    {"type": "box", "layout": "vertical", "backgroundColor": "#2980B9", "cornerRadius": "sm", "paddingAll": "2px", "flex": 1,
-                     "action": {"type": "message", "label": "更新現價", "text": f"更新 {a['symbol']} "},
-                     "contents": [{"type": "text", "text": "更新現價", "color": "#ffffff", "size": "xxs", "align": "center"}]},
-                    {"type": "box", "layout": "vertical", "backgroundColor": "#BDC3C7", "cornerRadius": "sm", "paddingAll": "2px", "flex": 1,
-                     "action": {"type": "message", "label": "刪除", "text": f"刪除投資 {a['id']}"},
-                     "contents": [{"type": "text", "text": "刪除", "color": "#333333", "size": "xxs", "align": "center"}]}
-                ]}
+                action_row,
             ]}
             contents.append(row)
             contents.append({"type": "separator", "margin": "sm", "color": "#F0F0F0"})
