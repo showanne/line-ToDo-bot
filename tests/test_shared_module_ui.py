@@ -19,7 +19,10 @@ from modules.shared.flex import (
     create_module_carousel,
     create_navigation_footer,
 )
-from modules.quote.flex_templates import build_quote_flex_message
+from modules.quote.flex_templates import (
+    build_quote_flex_message,
+    build_quote_help_flex,
+)
 
 
 class SharedModuleUiTest(unittest.TestCase):
@@ -83,6 +86,29 @@ class SharedModuleUiTest(unittest.TestCase):
         self.assertEqual(card["type"], "bubble")
         self.assertEqual(card["header"]["contents"][0]["text"], "💬 佳句紀錄")
         self.assertEqual(card["footer"]["contents"][0]["contents"][0]["action"]["data"], "edit_quote:8")
+        self.assertEqual(card["header"]["backgroundColor"], "#7651A6")
+        self.assertEqual(
+            [button["height"] for button in card["footer"]["contents"][0]["contents"]],
+            ["md", "md"],
+        )
+        self.assertEqual(card["footer"]["contents"][0]["contents"][1]["color"], "#E74C3C")
+        self.assertEqual(card["body"]["contents"][0]["backgroundColor"], "#F7F4FA")
+        FlexContainer.from_dict(card)
+
+    def test_quote_help_uses_shared_bubble_and_navigation_dimensions(self):
+        card = build_quote_help_flex()
+
+        self.assertEqual(card["body"]["spacing"], "md")
+        navigation = card["footer"]["contents"][0]
+        self.assertEqual(
+            [
+                button["height"]
+                for row in navigation["contents"][1:]
+                for button in row["contents"]
+            ],
+            ["sm", "sm", "sm", "sm"],
+        )
+        FlexContainer.from_dict(card)
 
     def test_investment_and_card_templates_share_flex_structure(self):
         templates = [

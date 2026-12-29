@@ -8,6 +8,7 @@ MODULE_COLORS = {
     "muted": "#64748B",
     "separator": "#E5E7EB",
     "todo_accent": "#E67E22",
+    "quote_accent": "#7651A6",
     "success": "#27AE60",
     "warning": "#E67E22",
     "info": "#3498DB",

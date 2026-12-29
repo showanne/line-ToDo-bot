@@ -29,6 +29,7 @@ colors:
   flex:
     header: "#2F5D50"
     header-alt: "#415C7F"
+    quote-accent: "#7651A6"
     primary-action: "#2C6E5F"
     secondary-action: "#64748B"
     danger-action: "#B45309"
@@ -139,6 +140,7 @@ components:
 Dashboard 使用近黑色畫布、深色表面與高對比文字；各模組只以自己的 accent 色作識別，不以 accent 取代狀態色。Todo 是平台預設主色，其他模組使用各自的色系。
 
 LINE Flex 卡片不套用 Dashboard 的深色表面。卡片內容使用 LINE 可讀的淺色底色，模組色主要用在標題列與主要操作；共用預設標題色為森林綠，Todo 標題列使用橘色。
+各模組在 Flex 卡片中使用與 Dashboard 同色相的識別色；需要白字的標題列和按鈕使用較深、對比更足的色階。例如 Quote Dashboard 使用淡紫色識別，Flex 使用深紫色作為標題與主要操作色。
 
 狀態色保持固定語意：成功為綠色、警告為橘色、資訊／完成為藍色、危險／失敗為紅色。Flex 的危險操作按鈕使用深琥珀色，與代表失敗狀態的紅色分開。文字與背景組合須確保足夠對比；不要只靠顏色傳遞狀態。
 
