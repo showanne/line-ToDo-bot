@@ -25,7 +25,7 @@ class InvestmentFlexTemplateTest(unittest.TestCase):
 
         self.assertEqual(
             [button["height"] for button in buttons],
-            ["md", "md"],
+            ["sm", "sm"],
         )
         self.assertEqual(
             [button["action"]["text"] for button in buttons],

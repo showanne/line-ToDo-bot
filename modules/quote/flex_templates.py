@@ -4,6 +4,7 @@ from modules.shared.flex import (
     create_module_bubble,
     create_module_carousel,
     create_navigation_footer,
+    create_tag_pill,
 )
 
 
@@ -48,17 +49,14 @@ def _quote_tag_pills(tags):
     if not tags:
         return []
 
-    return [{
-        "type": "box",
-        "layout": "vertical",
-        "backgroundColor": QUOTE_TAG_BG,
-        "cornerRadius": "md",
-        "paddingAll": "6px",
-        "margin": "sm",
-        "contents": [
-            {"type": "text", "text": f"#{tag}", "color": QUOTE_TAG_TEXT, "size": "xxs", "align": "center"}
-        ]
-    } for tag in tags]
+    return [
+        create_tag_pill(
+            f"#{tag}",
+            color=QUOTE_TAG_TEXT,
+            background_color=QUOTE_TAG_BG,
+        )
+        for tag in tags
+    ]
 
 
 def _quote_body_contents(content, source, speaker, tags):

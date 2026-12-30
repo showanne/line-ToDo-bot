@@ -89,10 +89,13 @@ class SharedModuleUiTest(unittest.TestCase):
         self.assertEqual(card["header"]["backgroundColor"], "#7651A6")
         self.assertEqual(
             [button["height"] for button in card["footer"]["contents"][0]["contents"]],
-            ["md", "md"],
+            ["sm", "sm"],
         )
         self.assertEqual(card["footer"]["contents"][0]["contents"][1]["color"], "#E74C3C")
         self.assertEqual(card["body"]["contents"][0]["backgroundColor"], "#F7F4FA")
+        tag_pill = card["body"]["contents"][2]["contents"][0]
+        self.assertEqual(tag_pill["cornerRadius"], "full")
+        self.assertNotIn("action", tag_pill)
         FlexContainer.from_dict(card)
 
     def test_quote_help_uses_shared_bubble_and_navigation_dimensions(self):

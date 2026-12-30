@@ -55,12 +55,17 @@ the owning module:
 
 ### Button and spacing baseline
 
-- Use `create_action_row` for operation buttons. Its default button height is
-  `md`; per-action height overrides should be limited to documented compact
-  controls. `create_navigation_footer` uses `sm` buttons and a two-column grid.
+- Use `create_action_row` for operation buttons. Operation and navigation
+  buttons share the same `sm` height and `sm` row gap; `create_navigation_footer`
+  uses a two-column grid.
+- Use `create_filter_chip` for interactive index/filter items and
+  `create_tag_pill` for passive metadata labels. Filter chips are outlined and
+  actionable; tag pills are quiet, fully rounded, and have no action.
 - Keep shared card rhythm consistent: 12px header padding, `md` body spacing,
   `sm` footer/action-row spacing, and `md` navigation top margin. Local density
   changes should be confined to module-owned content, not shared navigation.
+  Todo category management uses the shared operation buttons as the reference
+  for compact update/add controls.
 - The canonical token values are in [`../../DESIGN.md`](../../DESIGN.md), and
   the reusable implementations are in `modules/shared/flex.py`.
 

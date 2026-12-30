@@ -29,6 +29,17 @@ def action_texts(value):
     return found
 
 
+def button_heights(value):
+    if isinstance(value, dict):
+        heights = [value["height"]] if value.get("type") == "button" else []
+        for child in value.values():
+            heights.extend(button_heights(child))
+        return heights
+    if isinstance(value, list):
+        return [height for child in value for height in button_heights(child)]
+    return []
+
+
 class TodoFlexTemplateTest(unittest.TestCase):
     def test_todo_list_uses_three_records_and_nine_bubbles_before_next_page(self):
         result = create_todo_flex_message(
@@ -63,6 +74,10 @@ class TodoFlexTemplateTest(unittest.TestCase):
             is_sub=True,
             base_command="subcat",
         )
+        main_category_result = create_category_management_flex(
+            {f"分類 {index}": 0 for index in range(40)},
+            base_command="categories",
+        )
         tag_result = create_simple_list_flex(
             "標籤清單",
             [(f"標籤{index}", 0) for index in range(181)],
@@ -72,10 +87,17 @@ class TodoFlexTemplateTest(unittest.TestCase):
             next_command="tags",
         )
 
-        for result in (category_result, tag_result):
+        for result in (category_result, main_category_result, tag_result):
             self.assertEqual(len(result["contents"]), 10)
             self.assertTrue(any(value.endswith("@9") for value in action_texts(result)))
+            self.assertTrue(button_heights(result))
+            self.assertTrue(all(height == "sm" for height in button_heights(result)))
             FlexContainer.from_dict(result)
+
+        filter_chip = tag_result["contents"][0]["body"]["contents"][0]["contents"][0]
+        self.assertIn("action", filter_chip)
+        self.assertEqual(filter_chip["cornerRadius"], "md")
+        self.assertEqual(filter_chip["borderWidth"], "light")
 
     def test_navigation_footer_uses_two_column_rows(self):
         footer = create_context_navigation_footer("main")

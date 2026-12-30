@@ -22,8 +22,7 @@ FLEX_LAYOUT = {
     "action_row_spacing": "sm",
     "navigation_margin": "md",
     "navigation_separator_margin": "sm",
-    "action_button_height": "md",
-    "navigation_button_height": "sm",
+    "button_height": "sm",
 }
 
 
@@ -58,7 +57,7 @@ def create_action_button(
     action_type: str = "message",
     style: str = "secondary",
     color: str = None,
-    height: str = FLEX_LAYOUT["action_button_height"],
+    flex: int = 1,
 ):
     if action_type == "postback":
         action = {"type": "postback", "label": label, "data": value}
@@ -67,15 +66,19 @@ def create_action_button(
     else:
         raise ValueError(f"Unsupported Flex action type: {action_type}")
 
-    button = {"type": "button", "action": action, "style": style}
+    button = {
+        "type": "button",
+        "action": action,
+        "style": style,
+        "height": FLEX_LAYOUT["button_height"],
+        "flex": flex,
+    }
     if color:
         button["color"] = color
-    if height:
-        button["height"] = height
     return button
 
 
-def create_action_row(actions, button_height=None):
+def create_action_row(actions):
     return {
         "type": "box",
         "layout": "horizontal",
@@ -87,11 +90,7 @@ def create_action_row(actions, button_height=None):
                 action_type=action.get("type", "message"),
                 style=action.get("style", "secondary"),
                 color=action.get("color"),
-                height=(
-                    action.get("height")
-                    or button_height
-                    or FLEX_LAYOUT["action_button_height"]
-                ),
+                flex=action.get("flex", 1),
             )
             for action in actions
         ],
@@ -115,11 +114,70 @@ def create_navigation_footer(actions, columns: int = 2):
             }
         ]
         + [
-            create_action_row(
-                row,
-                button_height=FLEX_LAYOUT["navigation_button_height"],
-            )
+            create_action_row(row)
             for row in rows
+        ],
+    }
+
+
+def create_tag_pill(
+    label: str,
+    color: str = MODULE_COLORS["muted"],
+    background_color: str = "#F1EFF5",
+):
+    return {
+        "type": "box",
+        "layout": "vertical",
+        "backgroundColor": background_color,
+        "cornerRadius": "full",
+        "paddingStart": "8px",
+        "paddingEnd": "8px",
+        "paddingTop": "4px",
+        "paddingBottom": "4px",
+        "contents": [
+            {
+                "type": "text",
+                "text": label,
+                "color": color,
+                "size": "xs",
+                "wrap": False,
+            }
+        ],
+    }
+
+
+def create_filter_chip(
+    label: str,
+    value: str,
+    action_label: str = None,
+    color: str = MODULE_COLORS["primary"],
+    flex: int = 1,
+):
+    return {
+        "type": "box",
+        "layout": "vertical",
+        "flex": flex,
+        "margin": "xs",
+        "backgroundColor": "#F8FAFC",
+        "borderColor": color,
+        "borderWidth": "light",
+        "cornerRadius": "md",
+        "paddingAll": "8px",
+        "action": {
+            "type": "message",
+            "label": action_label or label,
+            "text": value,
+        },
+        "contents": [
+            {
+                "type": "text",
+                "text": label,
+                "size": "xs",
+                "align": "center",
+                "color": color,
+                "weight": "bold",
+                "wrap": True,
+            }
         ],
     }
 

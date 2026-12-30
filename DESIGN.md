@@ -38,6 +38,10 @@ colors:
     separator: "#E5E7EB"
     todo-accent: "#E67E22"
     status-danger: "#E74C3C"
+    tag-background: "#F0EAF7"
+    tag-text: "#5B437A"
+    filter-background: "#F8FAFC"
+    filter-text: "#5D4037"
 typography:
   body:
     fontFamily: '"Noto Sans TC", "Microsoft JhengHei", sans-serif'
@@ -123,10 +127,16 @@ components:
     backgroundColor: "{colors.flex.separator}"
   flex-bubble-header:
     padding: 12px
-  flex-action-button:
-    height: md
-  flex-navigation-button:
+  flex-button:
     height: sm
+  flex-tag-label:
+    backgroundColor: "{colors.flex.tag-background}"
+    textColor: "{colors.flex.tag-text}"
+    rounded: "{rounded.full}"
+  flex-filter-chip:
+    backgroundColor: "{colors.flex.filter-background}"
+    textColor: "{colors.flex.filter-text}"
+    rounded: "{rounded.control}"
 ---
 
 ## Overview
@@ -189,7 +199,8 @@ Flex 卡片以標題列、正文、分隔線與 footer 的結構區分層次。�
 - **Dashboard 頁面骨架：** 各頁提供標題、返回入口、使用者選擇及模組自有內容。使用共用載入、錯誤與空狀態；API 文字以安全的文字方式輸出。
 - **Dashboard 資料卡與表格：** 先呈現重要狀態與摘要，再呈現次要細節；操作需有明確標籤，手機上不得依賴 hover 才能使用。
 - **Flex 標題列與正文：** 使用共用 bubble/header helper；標題列可帶模組識別色，正文保持可讀並允許長文字換行。
-- **Flex 操作與導覽：** 一般操作按鈕固定使用 `md` 高度；卡片 footer 導覽按鈕使用 `sm` 高度。按鈕列間距固定 `sm`，導覽與分隔線的距離分別為 `md` 與 `sm`。主要操作使用共用 primary action 色，次要操作使用 secondary 樣式；同一組導覽以兩欄排列，動作名稱應簡短且明確。
+- **Flex 操作與導覽：** 各模組的一般操作與導覽按鈕固定使用 LINE `sm` 高度；按鈕列間距固定 `sm`，導覽與分隔線的距離分別為 `md` 與 `sm`。主要操作使用模組識別色，次要操作使用中性色或語意危險色；同一組導覽以兩欄排列。
+- **Flex 選取晶片與標籤：** 可互動的篩選／索引項目使用淺底、描邊、`md` 圓角並保留明確點擊動作；純資訊標籤使用淡色膠囊與 `full` 圓角，不附加 action。標籤不得使用與主要操作相同的實心強調樣式。
 - **Flex 卡片間距：** Header padding 為 12px、Body 子項目預設間距為 `md`、Footer 子項目間距為 `sm`。密集清單可為可讀性調整局部內容間距，但應由模組說明特例，不應改變共用按鈕與導覽尺寸。
 - **Flex 清單與分頁：** 使用 3-9-1 預設及清楚的下一頁提示；單筆操作結果不可超出既定分頁上限。
 

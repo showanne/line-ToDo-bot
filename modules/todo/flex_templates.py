@@ -6,6 +6,7 @@ from modules.shared.flex import (
     create_action_button,
     create_action_row,
     create_empty_state,
+    create_filter_chip,
     create_module_bubble,
     create_module_carousel,
     create_navigation_footer,
@@ -43,7 +44,7 @@ def create_context_navigation_footer(context_type, target_val=None):
     根據當前情境生成 2x2 四格智慧導覽列。
     """
     def btn(label, text):
-        return {"label": label, "value": text, "style": "link", "height": "sm"}
+        return {"label": label, "value": text, "style": "link"}
 
     row1 = []; row2 = []
 
@@ -203,14 +204,12 @@ def create_todo_flex_message(items, group_by_sub_category=False, offset=0, base_
                     "value": f"完成 {item_id}",
                     "style": "primary",
                     "color": MODULE_COLORS["todo_accent"],
-                    "height": "sm",
                 })
             actions.append({
                 "label": "刪除",
                 "value": f"刪除 {item_id}",
                 "style": "secondary",
                 "color": MODULE_COLORS["status_danger"],
-                "height": "sm",
             })
             action_row = create_action_row(actions)
             action_row["margin"] = "md"
@@ -229,7 +228,6 @@ def create_todo_flex_message(items, group_by_sub_category=False, offset=0, base_
                     value=target_cmd,
                     style="link",
                     color="#8D6E63",
-                    height="sm",
                 )
             )
 
@@ -332,7 +330,6 @@ def create_item_detail_carousel(items, context_info=None, is_new=False, is_fail=
                         "value": f"完成 {item_id}",
                         "style": "primary",
                         "color": MODULE_COLORS["todo_accent"],
-                        "height": "sm",
                     }]))
 
                 btn_contents.append(create_action_row([
@@ -340,14 +337,12 @@ def create_item_detail_carousel(items, context_info=None, is_new=False, is_fail=
                         "label": "✏️ 編輯",
                         "value": f"編輯 {item_id}",
                         "style": "secondary",
-                        "height": "sm",
                     },
                     {
                         "label": "🗑️ 刪除",
                         "value": f"刪除 {item_id}",
                         "style": "secondary",
                         "color": MODULE_COLORS["status_danger"],
-                        "height": "sm",
                     },
                 ]))
                 body_contents.append({"type": "box", "layout": "vertical", "margin": "xl", "spacing": "sm", "contents": btn_contents})
@@ -357,7 +352,6 @@ def create_item_detail_carousel(items, context_info=None, is_new=False, is_fail=
                     "value": f"復原 {item_id}",
                     "style": "primary",
                     "color": MODULE_COLORS["success"],
-                    "height": "sm",
                 }]))
 
             bubbles.append(
@@ -427,27 +421,98 @@ def create_category_management_flex(grouped_data, is_sub=False, offset=0, base_c
         if spec["type"] == "sub":
             for idx, item in enumerate(spec["items"]):
                 sub, count = item; path = f"{spec['main']}/{sub}"; display_name = f"{sub} ({count})" if count > 0 else sub
-                row = {"type": "box", "layout": "horizontal", "spacing": "sm", "alignItems": "center", "contents": [
-                    {"type": "text", "text": display_name, "weight": "bold", "size": "sm", "color": "#424242", "flex": 4, "action": {"type": "message", "label": sub, "text": f"list {path}"}},
-                    {"type": "box", "layout": "vertical", "backgroundColor": "#BDBDBD", "cornerRadius": "sm", "paddingAll": "4px", "flex": 2, "action": {"type": "message", "label": "改名", "text": f"rename_sub {path} -> "}, "contents": [{"type": "text", "text": "改名", "color": "#ffffff", "size": "xxs", "align": "center"}]},
-                    {"type": "box", "layout": "vertical", "backgroundColor": MODULE_COLORS["todo_accent"], "cornerRadius": "sm", "paddingAll": "4px", "flex": 2, "action": {"type": "message", "label": "新增", "text": f"新增 {path}"}, "contents": [{"type": "text", "text": "新增", "color": "#ffffff", "size": "xxs", "align": "center"}]}
-                ]}
+                row = {
+                    "type": "box",
+                    "layout": "horizontal",
+                    "spacing": "sm",
+                    "alignItems": "center",
+                    "contents": [
+                        {
+                            "type": "text",
+                            "text": display_name,
+                            "weight": "bold",
+                            "size": "sm",
+                            "color": "#424242",
+                            "flex": 4,
+                            "action": {
+                                "type": "message",
+                                "label": sub,
+                                "text": f"list {path}",
+                            },
+                        },
+                        create_action_button(
+                            "改名",
+                            f"rename_sub {path} -> ",
+                            style="secondary",
+                            flex=2,
+                        ),
+                        create_action_button(
+                            "新增",
+                            f"新增 {path}",
+                            style="primary",
+                            color=MODULE_COLORS["todo_accent"],
+                            flex=2,
+                        ),
+                    ],
+                }
                 contents.append(row)
                 if idx < len(spec["items"]) - 1: contents.append({"type": "separator", "margin": "sm", "color": "#F5F5F5"})
             bubble_footer = create_context_navigation_footer("mgmt_subcat", spec["main"])
         else:
             for idx, item in enumerate(spec["items"]):
                 m, count = item; display_name = f"{m} ({count})" if count > 0 else m
-                row = {"type": "box", "layout": "vertical", "spacing": "xs", "contents": [
-                    {"type": "box", "layout": "horizontal", "contents": [
-                        {"type": "text", "text": display_name, "weight": "bold", "size": "md", "color": "#5D4037", "flex": 1, "action": {"type": "message", "label": m, "text": f"list {m}"}},
-                        {"type": "text", "text": "子類 >", "size": "xs", "color": MODULE_COLORS["todo_accent"], "align": "end", "gravity": "center", "action": {"type": "message", "label": "子類", "text": f"subcat {m}"}}
-                    ]},
-                    {"type": "box", "layout": "horizontal", "spacing": "sm", "contents": [
-                        {"type": "box", "layout": "vertical", "backgroundColor": "#EEEEEE", "cornerRadius": "sm", "paddingAll": "4px", "flex": 1, "action": {"type": "message", "label": "更名", "text": f"rename_cat {m} -> "}, "contents": [{"type": "text", "text": "更名", "color": "#616161", "size": "xxs", "align": "center"}]},
-                        {"type": "box", "layout": "vertical", "backgroundColor": MODULE_COLORS["todo_accent"], "cornerRadius": "sm", "paddingAll": "4px", "flex": 1, "action": {"type": "message", "label": "新增", "text": f"新增 {m}"}, "contents": [{"type": "text", "text": "新增", "color": "#ffffff", "size": "xxs", "align": "center"}]}
-                    ]}
-                ]}
+                row = {
+                    "type": "box",
+                    "layout": "vertical",
+                    "spacing": "xs",
+                    "contents": [
+                        {
+                            "type": "box",
+                            "layout": "horizontal",
+                            "contents": [
+                                {
+                                    "type": "text",
+                                    "text": display_name,
+                                    "weight": "bold",
+                                    "size": "md",
+                                    "color": "#5D4037",
+                                    "flex": 1,
+                                    "action": {
+                                        "type": "message",
+                                        "label": m,
+                                        "text": f"list {m}",
+                                    },
+                                },
+                                {
+                                    "type": "text",
+                                    "text": "子類 >",
+                                    "size": "xs",
+                                    "color": MODULE_COLORS["todo_accent"],
+                                    "align": "end",
+                                    "gravity": "center",
+                                    "action": {
+                                        "type": "message",
+                                        "label": "子類",
+                                        "text": f"subcat {m}",
+                                    },
+                                },
+                            ],
+                        },
+                        create_action_row([
+                            {
+                                "label": "更名",
+                                "value": f"rename_cat {m} -> ",
+                                "style": "secondary",
+                            },
+                            {
+                                "label": "新增",
+                                "value": f"新增 {m}",
+                                "style": "primary",
+                                "color": MODULE_COLORS["todo_accent"],
+                            },
+                        ]),
+                    ],
+                }
                 contents.append(row)
                 if idx < len(spec["items"]) - 1: contents.append({"type": "separator", "margin": "md", "color": "#EEEEEE"})
 
@@ -519,7 +584,14 @@ def create_simple_list_flex(
             for item, count in pair:
                 display_name = f"{prefix}{item}"
                 if count > 0: display_name += f" ({count})"
-                row_contents.append({"type": "box", "layout": "vertical", "flex": 1, "margin": "xs", "backgroundColor": "#F5F5F5", "cornerRadius": "md", "paddingAll": "8px", "action": {"type": "message", "label": item, "text": f"{base_command} {prefix}{item}"}, "contents": [{"type": "text", "text": display_name, "size": "xs", "align": "center", "color": "#5D4037", "weight": "bold"}]})
+                row_contents.append(
+                    create_filter_chip(
+                        display_name,
+                        f"{base_command} {prefix}{item}",
+                        action_label=item,
+                        color="#5D4037",
+                    )
+                )
             if len(pair) == 1:
                 row_contents.append({"type": "box", "layout": "vertical", "flex": 1, "contents": []})
             rows.append({"type": "box", "layout": "horizontal", "spacing": "sm", "margin": "sm", "contents": row_contents})
