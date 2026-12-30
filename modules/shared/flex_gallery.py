@@ -109,10 +109,12 @@ def build_flex_gallery():
         "工作": [("設計", 2), ("會議", 1)],
     }
     todo_help = create_help_flex_message()
+    todo_empty_state = create_todo_flex_message([])
+    todo_empty_state["size"] = "mega"
 
     todo_first_page = _gallery_carousel([
         create_todo_flex_message([pending_item, done_item]),
-        create_todo_flex_message([]),
+        todo_empty_state,
         create_item_detail_carousel([pending_item], is_new=True),
         create_item_detail_carousel([done_item]),
         create_item_detail_carousel([deleted_item], is_deleted=True),

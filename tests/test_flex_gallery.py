@@ -35,6 +35,10 @@ class FlexGalleryTest(unittest.TestCase):
             self.assertEqual(carousel["type"], "carousel")
             bubble_counts.append(len(carousel["contents"]))
             self.assertLessEqual(len(carousel["contents"]), 12)
+            self.assertEqual(
+                len({bubble["size"] for bubble in carousel["contents"]}),
+                1,
+            )
             FlexContainer.from_dict(carousel)
             for action in collect_actions(carousel):
                 self.assertEqual(action["type"], "message")
